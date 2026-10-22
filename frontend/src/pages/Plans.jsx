@@ -34,11 +34,60 @@ import { useToast } from "../App";
 import "./Dashboard.css";
 import "./Plans.css";
 
+export const PLAN_TYPE_OPTIONS = [
+  { value: "daily", label: "Daily Cycle", shortLabel: "Daily", days: 1 },
+  { value: "weekly", label: "Weekly Cycle", shortLabel: "Weekly", days: 7 },
+  { value: "monthly", label: "Monthly Cycle", shortLabel: "Monthly", days: 30 },
+  { value: "quarterly", label: "Quarterly Cycle", shortLabel: "Quarterly", days: 90 },
+  { value: "half_yearly", label: "Half Yearly Cycle", shortLabel: "Half Yearly", days: 180 },
+  { value: "yearly", label: "Yearly Cycle", shortLabel: "Yearly", days: 365 },
+];
+
+export const getPlanTypeLabel = (type) => {
+  switch ((type || "").toLowerCase()) {
+    case "daily":
+      return "Daily";
+    case "weekly":
+      return "Weekly";
+    case "monthly":
+      return "Monthly";
+    case "quarterly":
+      return "Quarterly";
+    case "half_yearly":
+      return "Half Yearly";
+    case "yearly":
+      return "Yearly";
+    default:
+      return type ? type.replace(/_/g, " ") : "Monthly";
+  }
+};
+
+export const getPlanTypeBadgeClass = (type) => {
+  switch ((type || "").toLowerCase()) {
+    case "daily":
+      return "daily";
+    case "weekly":
+      return "weekly";
+    case "monthly":
+      return "monthly";
+    case "quarterly":
+      return "quarterly";
+    case "half_yearly":
+      return "half-yearly";
+    case "yearly":
+      return "yearly";
+    default:
+      return "monthly";
+  }
+};
+
 // Duration preset options for convenience
 const DURATION_PRESETS = [
+  { label: "1 Day (Daily)", days: 1, type: "daily" },
+  { label: "7 Days (1 Wk)", days: 7, type: "weekly" },
   { label: "30 Days (1 Mo)", days: 30, type: "monthly" },
-  { label: "90 Days (3 Mo)", days: 90, type: "monthly" },
-  { label: "180 Days (6 Mo)", days: 180, type: "monthly" },
+  { label: "90 Days (3 Mo)", days: 90, type: "quarterly" },
+  { label: "180 Days (6 Mo)", days: 180, type: "half_yearly" },
   { label: "365 Days (1 Yr)", days: 365, type: "yearly" },
 ];
 
@@ -180,7 +229,11 @@ export default function PlansPage() {
       // Filter switch
       if (filterType === "active" && p.isActive === false) return false;
       if (filterType === "inactive" && p.isActive !== false) return false;
+      if (filterType === "daily" && p.planType !== "daily") return false;
+      if (filterType === "weekly" && p.planType !== "weekly") return false;
       if (filterType === "monthly" && (p.planType || "monthly") !== "monthly") return false;
+      if (filterType === "quarterly" && p.planType !== "quarterly") return false;
+      if (filterType === "half_yearly" && p.planType !== "half_yearly") return false;
       if (filterType === "yearly" && p.planType !== "yearly") return false;
 
       // Search match
@@ -278,7 +331,16 @@ export default function PlansPage() {
       price: plan.price ?? "",
       duration: plan.duration ?? "",
       features: Array.isArray(plan.features) ? [...plan.features] : [],
-      planType: ["monthly", "yearly"].includes(plan.planType) ? plan.planType : "monthly",
+      planType: [
+        "daily",
+        "weekly",
+        "monthly",
+        "quarterly",
+        "half_yearly",
+        "yearly",
+      ].includes(plan.planType)
+        ? plan.planType
+        : "monthly",
       sortOrder: plan.sortOrder || 0,
       isRecommended: plan.isRecommended || false,
       isActive: plan.isActive !== false,
@@ -493,7 +555,7 @@ export default function PlansPage() {
     const data = listToExport.map((p, index) => ({
       "S.No": index + 1,
       "Plan Name": p.name || "N/A",
-      "Billing Cycle": (p.planType || "Monthly").toUpperCase(),
+      "Billing Cycle": getPlanTypeLabel(p.planType).toUpperCase(),
       "Duration (Days)": p.duration || 0,
       "Price (INR)": p.price || 0,
       Status: p.isActive !== false ? "Active" : "Inactive",
@@ -529,7 +591,7 @@ export default function PlansPage() {
     const tableRows = listToExport.map((p, index) => [
       index + 1,
       p.name || "N/A",
-      (p.planType || "monthly").toUpperCase(),
+      getPlanTypeLabel(p.planType).toUpperCase(),
       `${p.duration} days`,
       `₹${p.price}`,
       p.isActive !== false ? "Active" : "Inactive",
@@ -688,9 +750,8 @@ export default function PlansPage() {
 
         {/* Toolbar Row */}
         <div className="plans-toolbar">
-          {/* Left: Search & Filter Segmented Switch */}
+          {/* Left: Search Input */}
           <div className="plans-toolbar-left">
-            {/* Search Field */}
             <div className="search-field" style={{ padding: "7px 12px" }}>
               <Search size={15} style={{ color: "var(--text-muted)" }} />
               <input
@@ -714,33 +775,6 @@ export default function PlansPage() {
                   <X size={14} />
                 </button>
               )}
-            </div>
-
-            {/* Segmented Filter Switch */}
-            <div className="segmented-switch">
-              {[
-                { value: "all", label: "All Plans" },
-                { value: "active", label: "Active" },
-                { value: "inactive", label: "Inactive" },
-                { value: "monthly", label: "Monthly" },
-                { value: "yearly", label: "Yearly" },
-              ].map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  className={`segmented-switch-btn ${filterType === opt.value ? "active" : ""}`}
-                  onClick={() => setFilterType(opt.value)}
-                >
-                  {filterType === opt.value && (
-                    <motion.div
-                      layoutId="activePlanFilterPill"
-                      className="segmented-switch-active-bg"
-                      transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                    />
-                  )}
-                  <span className="segmented-switch-btn-text">{opt.label}</span>
-                </button>
-              ))}
             </div>
           </div>
 
@@ -801,6 +835,39 @@ export default function PlansPage() {
               <FileText size={15} style={{ color: "#FF0F8A" }} />
               <span>PDF</span>
             </button>
+          </div>
+        </div>
+
+        {/* Dedicated Filter Tabs Row (Placed cleanly below search toolbar) */}
+        <div className="plans-filters-row">
+          <div className="segmented-switch">
+            {[
+              { value: "all", label: "All Plans" },
+              { value: "active", label: "Active" },
+              { value: "inactive", label: "Inactive" },
+              { value: "daily", label: "Daily" },
+              { value: "weekly", label: "Weekly" },
+              { value: "monthly", label: "Monthly" },
+              { value: "quarterly", label: "Quarterly" },
+              { value: "half_yearly", label: "Half Yearly" },
+              { value: "yearly", label: "Yearly" },
+            ].map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                className={`segmented-switch-btn ${filterType === opt.value ? "active" : ""}`}
+                onClick={() => setFilterType(opt.value)}
+              >
+                {filterType === opt.value && (
+                  <motion.div
+                    layoutId="activePlanFilterPill"
+                    className="segmented-switch-active-bg"
+                    transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                  />
+                )}
+                <span className="segmented-switch-btn-text">{opt.label}</span>
+              </button>
+            ))}
           </div>
         </div>
 
@@ -879,8 +946,10 @@ export default function PlansPage() {
                     <div>
                       <div className="plan-card-top">
                         <div className="plan-badges-group">
-                          <span className={`plan-type-badge ${isYearly ? "yearly" : ""}`}>
-                            {p.planType || "Monthly"}
+                          <span
+                            className={`plan-type-badge ${getPlanTypeBadgeClass(p.planType)}`}
+                          >
+                            {getPlanTypeLabel(p.planType)}
                           </span>
                           {p.isRecommended && (
                             <span className="plan-rec-badge">
@@ -1123,10 +1192,10 @@ export default function PlansPage() {
                         </td>
                         <td>
                           <span
-                            className={`plan-type-badge ${isYearly ? "yearly" : ""}`}
+                            className={`plan-type-badge ${getPlanTypeBadgeClass(p.planType)}`}
                             style={{ fontSize: "0.68rem" }}
                           >
-                            {p.planType || "Monthly"}
+                            {getPlanTypeLabel(p.planType)}
                           </span>
                         </td>
                         <td>
@@ -1329,7 +1398,11 @@ export default function PlansPage() {
                       value={form.planType}
                       onChange={(e) => setForm({ ...form, planType: e.target.value })}
                     >
+                      <option value="daily">Daily Cycle</option>
+                      <option value="weekly">Weekly Cycle</option>
                       <option value="monthly">Monthly Cycle</option>
+                      <option value="quarterly">Quarterly Cycle</option>
+                      <option value="half_yearly">Half Yearly Cycle</option>
                       <option value="yearly">Yearly Cycle</option>
                     </select>
                   </div>
@@ -1690,8 +1763,10 @@ export default function PlansPage() {
                   >
                     Billing Cycle
                   </span>
-                  <span className={`plan-type-badge ${viewPlan.planType === "yearly" ? "yearly" : ""}`}>
-                    {viewPlan.planType || "Monthly"}
+                  <span
+                    className={`plan-type-badge ${getPlanTypeBadgeClass(viewPlan.planType)}`}
+                  >
+                    {getPlanTypeLabel(viewPlan.planType)}
                   </span>
                 </div>
 

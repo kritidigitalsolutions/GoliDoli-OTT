@@ -4,12 +4,19 @@ const Plan = require("../models/plan.model");
 exports.getPlans = async (req, res) => {
   try {
     const requestedPlanType = req.params.planType;
-    const allowedPlanTypes = ["monthly", "yearly"];
+    const allowedPlanTypes = [
+      "daily",
+      "weekly",
+      "monthly",
+      "quarterly",
+      "half_yearly",
+      "yearly",
+    ];
 
     if (requestedPlanType && !allowedPlanTypes.includes(requestedPlanType)) {
       return res.status(400).json({
         success: false,
-        message: "Plan type must be monthly or yearly",
+        message: `Plan type must be one of: ${allowedPlanTypes.join(", ")}`,
       });
     }
 

@@ -74,7 +74,11 @@ const planSchema =
         type: String,
 
         enum: [
+          "daily",
+          "weekly",
           "monthly",
+          "quarterly",
+          "half_yearly",
           "yearly",
         ],
 
