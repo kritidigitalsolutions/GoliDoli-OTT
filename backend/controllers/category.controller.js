@@ -57,30 +57,45 @@ exports.getCategoryContent = async (req, res) => {
       // Return curated (admin-selected) content in the saved order
       const movieIds = category.curatedContent.filter(i => i.contentType === "Movie").map(i => i.contentId);
       const seriesIds = category.curatedContent.filter(i => i.contentType === "Series").map(i => i.contentId);
+      const microdramaIds = category.curatedContent.filter(i => i.contentType === "Microdrama").map(i => i.contentId);
 
-      const [movies, series] = await Promise.all([
+      const [movies, series, microdramas] = await Promise.all([
         movieIds.length > 0 ? Movie.find({ _id: { $in: movieIds } }).lean() : [],
-        seriesIds.length > 0 ? Series.find({ _id: { $in: seriesIds } }).lean() : []
+        seriesIds.length > 0 ? Series.find({ _id: { $in: seriesIds } }).lean() : [],
+        microdramaIds.length > 0 ? Microdrama.find({ _id: { $in: microdramaIds } }).lean() : []
       ]);
 
       const movieMap = new Map(movies.map(m => [m._id.toString(), { ...m, contentType: "Movie" }]));
       const seriesMap = new Map(series.map(s => [s._id.toString(), { ...s, contentType: "Series" }]));
+      const microdramaMap = new Map(microdramas.map(d => [d._id.toString(), { ...d, contentType: "Microdrama" }]));
 
       contents = category.curatedContent
         .map((item, index) => {
           const idStr = item.contentId.toString();
-          const contentData = item.contentType === "Movie" ? movieMap.get(idStr) : seriesMap.get(idStr);
+          let contentData = null;
+          if (item.contentType === "Movie") contentData = movieMap.get(idStr);
+          else if (item.contentType === "Series") contentData = seriesMap.get(idStr);
+          else if (item.contentType === "Microdrama") contentData = microdramaMap.get(idStr);
+
           return contentData ? { ...contentData, position: item.position || index + 1 } : null;
         })
         .filter(Boolean);
     } else {
-      // Fallback: fetch all content tagged with this category
+      // Fallback: fetch all content tagged with this category (case-insensitive & matching name, slug, or ID)
       const categoryRegex = new RegExp(`^${category.name}$|^${category.slug}$`, "i");
+      const categoryFilter = {
+        isPublished: true,
+        $or: [
+          { category: { $regex: categoryRegex } },
+          { category: category._id.toString() },
+          { category: category._id }
+        ]
+      };
       
       const [movies, series, microdramas] = await Promise.all([
-        Movie.find({ category: { $regex: categoryRegex } }).lean(),
-        Series.find({ category: { $regex: categoryRegex } }).lean(),
-        Microdrama.find({ category: { $regex: categoryRegex } }).lean()
+        Movie.find(categoryFilter).lean(),
+        Series.find(categoryFilter).lean(),
+        Microdrama.find(categoryFilter).lean()
       ]);
 
       contents = [

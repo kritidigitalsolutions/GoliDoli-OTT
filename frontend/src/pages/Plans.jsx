@@ -310,13 +310,19 @@ export default function PlansPage() {
   const handleOpenCreate = () => {
     setModalMode("create");
     setEditingPlanId(null);
+    const usedOrders = new Set(plans.map((p) => Number(p.sortOrder) || 0));
+    let nextOrder = 1;
+    while (usedOrders.has(nextOrder)) {
+      nextOrder++;
+    }
+
     setForm({
       name: "",
       price: "",
       duration: "30",
       features: ["HD Streaming", "Ad-Free Content"],
       planType: "monthly",
-      sortOrder: plans.length + 1,
+      sortOrder: nextOrder,
       isRecommended: false,
       isActive: true,
     });
@@ -407,6 +413,22 @@ export default function PlansPage() {
     if (!form.duration || Number(form.duration) < 1) {
       showToast?.("Duration must be at least 1 day", "error");
       return;
+    }
+
+    const orderNum = Number(form.sortOrder);
+    if (!isNaN(orderNum) && orderNum > 0) {
+      const conflict = plans.find(
+        (p) =>
+          Number(p.sortOrder) === orderNum &&
+          (modalMode === "create" || p._id !== editingPlanId)
+      );
+      if (conflict) {
+        showToast?.(
+          `Display Order #${orderNum} is already assigned to "${conflict.name}". Please choose a different order.`,
+          "error"
+        );
+        return;
+      }
     }
 
     setSaving(true);
@@ -1425,10 +1447,29 @@ export default function PlansPage() {
                   </div>
 
                   <div className="plan-form-row">
-                    <label className="plan-form-label">Display Order (#)</label>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <label className="plan-form-label">Display Order (#)</label>
+                      {form.sortOrder && (() => {
+                        const ord = Number(form.sortOrder);
+                        const conflict = plans.find(
+                          (p) =>
+                            Number(p.sortOrder) === ord &&
+                            (modalMode === "create" || p._id !== editingPlanId)
+                        );
+                        if (conflict) {
+                          return (
+                            <span style={{ fontSize: "11px", color: "#EF4444", fontWeight: 600 }}>
+                              ⚠️ In use by {conflict.name}
+                            </span>
+                          );
+                        }
+                        return null;
+                      })()}
+                    </div>
                     <input
                       className="form-input-styled"
                       type="number"
+                      min="1"
                       placeholder="e.g. 1 (lower displays first)"
                       value={form.sortOrder}
                       onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}

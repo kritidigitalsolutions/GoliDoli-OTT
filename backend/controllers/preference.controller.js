@@ -8,6 +8,20 @@ const MicrodramaEpisode = require("../models/microdramaEpisode.model");
 // Valid content types accepted by this API
 const VALID_CONTENT_TYPES = ["movie", "series", "microdrama"];
 
+const hasCategory = (categoryField, targetCategory) => {
+  if (!categoryField) return false;
+  const target = String(targetCategory).trim().toLowerCase();
+  if (Array.isArray(categoryField)) {
+    return categoryField.some((c) => String(c).trim().toLowerCase() === target);
+  }
+  if (typeof categoryField === "string") {
+    return categoryField
+      .split(",")
+      .some((c) => c.trim().toLowerCase() === target);
+  }
+  return false;
+};
+
 // ========================================
 // GET PREFERENCES
 // GET /api/preferences
@@ -237,20 +251,20 @@ exports.getPreferredContent = async (req, res) => {
     const formattedMovies = movies.map((m) => ({
       ...m,
       type: "movie",
-      isTrending: m.category?.includes("trending") || false,
+      isTrending: hasCategory(m.category, "trending"),
     }));
 
     const formattedSeries = series.map((s) => ({
       ...s,
       type: "series",
-      isTrending: s.category?.includes("trending") || false,
+      isTrending: hasCategory(s.category, "trending"),
       episodes: episodesBySeries[s._id.toString()] || [],
     }));
 
     const formattedMicrodramas = microdramas.map((m) => ({
       ...m,
       type: "microdrama",
-      isTrending: m.category?.includes("trending") || false,
+      isTrending: hasCategory(m.category, "trending"),
       episodes: episodesByMicrodrama[m._id.toString()] || [],
     }));
 

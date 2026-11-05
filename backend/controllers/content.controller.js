@@ -142,11 +142,25 @@ const getEpisodesByParent = async (Model, parentField, parents, sort, projection
   }, {});
 };
 
+const hasCategory = (categoryField, targetCategory) => {
+  if (!categoryField) return false;
+  const target = String(targetCategory).trim().toLowerCase();
+  if (Array.isArray(categoryField)) {
+    return categoryField.some((c) => String(c).trim().toLowerCase() === target);
+  }
+  if (typeof categoryField === "string") {
+    return categoryField
+      .split(",")
+      .some((c) => c.trim().toLowerCase() === target);
+  }
+  return false;
+};
+
 const formatMicrodramas = (microdramas, episodesByMicrodrama) =>
   microdramas.map((microdrama) => ({
     ...microdrama,
     type: "microdrama",
-    isTrending: microdrama.category?.includes("trending") || false,
+    isTrending: hasCategory(microdrama.category, "trending"),
     episodes: episodesByMicrodrama[microdrama._id.toString()] || [],
   }));
 
@@ -184,12 +198,12 @@ const getLandingContent = async (req, res) => {
       ...movies.map((movie) => ({
         ...movie,
         type: "movie",
-        isTrending: movie.category?.includes("trending") || false,
+        isTrending: hasCategory(movie.category, "trending"),
       })),
       ...series.map((item) => ({
         ...item,
         type: "series",
-        isTrending: item.category?.includes("trending") || false,
+        isTrending: hasCategory(item.category, "trending"),
         episodes: episodesBySeries[item._id.toString()] || [],
       })),
       ...formatMicrodramas(microdramas, episodesByMicrodrama),
@@ -263,12 +277,12 @@ const getHomeContent = async (req, res) => {
     const formattedMovies = movies.map((movie) => ({
       ...movie,
       type: "movie",
-      isTrending: movie.category?.includes("trending") || false,
+      isTrending: hasCategory(movie.category, "trending"),
     }));
     const formattedSeries = series.map((item) => ({
       ...item,
       type: "series",
-      isTrending: item.category?.includes("trending") || false,
+      isTrending: hasCategory(item.category, "trending"),
       episodes: episodesBySeries[item._id.toString()] || [],
     }));
     const content = [...formattedMovies, ...formattedSeries, ...formatMicrodramas(microdramas, episodesByMicrodrama)]

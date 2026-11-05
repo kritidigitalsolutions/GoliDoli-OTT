@@ -14,13 +14,29 @@ exports.createPlan = async (req, res) => {
       isActive,
     } = req.body;
 
+    let orderNumber = Number(sortOrder);
+    if (isNaN(orderNumber) || orderNumber < 1) {
+      // Auto-assign next highest available order
+      const maxPlan = await Plan.findOne().sort("-sortOrder");
+      orderNumber = maxPlan && maxPlan.sortOrder ? maxPlan.sortOrder + 1 : 1;
+    } else {
+      // Check if sortOrder is already assigned to another plan
+      const existingOrderPlan = await Plan.findOne({ sortOrder: orderNumber });
+      if (existingOrderPlan) {
+        return res.status(400).json({
+          success: false,
+          message: `Display Order #${orderNumber} is already assigned to "${existingOrderPlan.name}". Please choose a different order.`,
+        });
+      }
+    }
+
     const plan = await Plan.create({
       name,
       price,
       duration,
       features,
       planType,
-      sortOrder,
+      sortOrder: orderNumber,
       isRecommended,
       isActive,
     });
@@ -42,6 +58,23 @@ exports.createPlan = async (req, res) => {
 // UPDATE PLAN
 exports.updatePlan = async (req, res) => {
   try {
+    if (req.body.sortOrder !== undefined) {
+      const orderNumber = Number(req.body.sortOrder);
+      if (!isNaN(orderNumber) && orderNumber > 0) {
+        const existingOrderPlan = await Plan.findOne({
+          sortOrder: orderNumber,
+          _id: { $ne: req.params.id },
+        });
+
+        if (existingOrderPlan) {
+          return res.status(400).json({
+            success: false,
+            message: `Display Order #${orderNumber} is already assigned to "${existingOrderPlan.name}". Please choose a different order.`,
+          });
+        }
+      }
+    }
+
     const plan = await Plan.findByIdAndUpdate(
       req.params.id,
       req.body,

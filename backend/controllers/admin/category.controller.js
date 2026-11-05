@@ -22,13 +22,14 @@ exports.createCategory = async (req, res) => {
 
     if (isNaN(newPriority) || newPriority < 1) {
       newPriority = maxPriority + 1;
-    } else if (newPriority <= maxPriority) {
-      await Category.updateMany(
-        { priority: { $gte: newPriority } },
-        { $inc: { priority: 1 } }
-      );
-    } else if (newPriority > maxPriority + 1) {
-      newPriority = maxPriority + 1;
+    } else {
+      const existingWithPriority = await Category.findOne({ priority: newPriority });
+      if (existingWithPriority) {
+        return res.status(400).json({
+          success: false,
+          message: `Priority ${newPriority} is already assigned to category "${existingWithPriority.name}". Please choose a unique priority.`
+        });
+      }
     }
 
     const categoryData = { name, priority: newPriority };
@@ -110,23 +111,24 @@ exports.updateCategory = async (req, res) => {
     if (isActive !== undefined) category.isActive = isActive === true || isActive === "true";
 
     if (priority !== undefined) {
-      let newPriority = parseInt(priority, 10);
-      let oldPriority = category.priority;
-      if (!isNaN(newPriority) && newPriority !== oldPriority && newPriority > 0) {
-        const maxCat = await Category.findOne().sort({ priority: -1 });
-        const maxPriority = maxCat && maxCat.priority ? maxCat.priority : 0;
-        if (newPriority > maxPriority) newPriority = maxPriority;
+      const newPriority = parseInt(priority, 10);
+      if (isNaN(newPriority) || newPriority < 1) {
+        return res.status(400).json({
+          success: false,
+          message: "Priority must be a valid positive number (1 or greater)."
+        });
+      }
 
-        if (newPriority < oldPriority) {
-          await Category.updateMany(
-            { priority: { $gte: newPriority, $lt: oldPriority } },
-            { $inc: { priority: 1 } }
-          );
-        } else if (newPriority > oldPriority) {
-          await Category.updateMany(
-            { priority: { $gt: oldPriority, $lte: newPriority } },
-            { $inc: { priority: -1 } }
-          );
+      if (newPriority !== category.priority) {
+        const existingWithPriority = await Category.findOne({
+          _id: { $ne: category._id },
+          priority: newPriority
+        });
+        if (existingWithPriority) {
+          return res.status(400).json({
+            success: false,
+            message: `Priority ${newPriority} is already assigned to category "${existingWithPriority.name}". Please choose a unique priority.`
+          });
         }
         category.priority = newPriority;
       }

@@ -100,19 +100,31 @@ export default function Category() {
       
       if (contentRes.data?.success) {
         const cList = (contentRes.data.content || []).filter(
-          i => i.isPublished !== false && i.isHide !== true
+          i => i.isPublished !== false
         );
         setContentList(cList);
 
         cats.forEach(cat => {
           if (!cat.curatedContent || cat.curatedContent.length === 0) {
+            const catSlug = String(cat.slug || "").toLowerCase();
+            const catName = String(cat.name || "").toLowerCase();
+            const catId = String(cat._id || "");
+
             const connected = cList.filter(i => {
-              if (!Array.isArray(i.category)) return false;
-              return i.category.includes(cat.slug) || i.category.includes(cat.name) || i.category.includes(cat._id);
+              const catArr = Array.isArray(i.category)
+                ? i.category
+                : typeof i.category === "string"
+                ? i.category.split(",").map(s => s.trim())
+                : [];
+              return catArr.some(c => {
+                const str = String(c).toLowerCase().trim();
+                return str === catSlug || str === catName || str === catId;
+              });
             });
+
             if (connected.length > 0) {
               map[cat._id] = connected.map(c => ({
-                contentType: c.contentType === "movie" ? "Movie" : "Series",
+                contentType: c.contentType === "movie" ? "Movie" : (c.contentType === "microdrama" ? "Microdrama" : "Series"),
                 contentId: c
               }));
             }
@@ -137,7 +149,8 @@ export default function Category() {
     setIsEditing(false);
     setEditId(null);
     setName("");
-    setPriority("0");
+    const maxPriority = categories.reduce((max, c) => Math.max(max, Number(c.priority) || 0), 0);
+    setPriority(String(maxPriority + 1));
     setIsActive(true);
     setModalOpen(true);
   };
@@ -160,13 +173,25 @@ export default function Category() {
 
   const handleSave = async () => {
     if (!name.trim()) return showAlert("Validation Error", "Category name is required.");
+    const numPriority = parseInt(priority, 10);
+    if (isNaN(numPriority) || numPriority < 1) {
+      return showAlert("Validation Error", "Priority must be a valid positive number (1 or greater).");
+    }
+
+    const duplicate = categories.find(
+      c => Number(c.priority) === numPriority && String(c._id) !== String(editId)
+    );
+    if (duplicate) {
+      return showAlert("Duplicate Priority", `Priority ${numPriority} is already assigned to "${duplicate.name}". Please choose a unique priority.`);
+    }
+
     setSaving(true);
     try {
       const payload = {
         name: name.trim(),
+        priority: numPriority,
         isActive
       };
-      if (priority) payload.priority = priority;
 
       if (isEditing) {
         await API.put(`/admin/categories/${editId}`, payload);
@@ -202,11 +227,25 @@ export default function Category() {
 
   const updatePriority = async (id, value) => {
     const newPriority = parseInt(value, 10);
-    if (isNaN(newPriority) || newPriority < 0) return;
-
     const cat = categories.find(c => c._id === id);
     if (!cat) return;
+
+    if (isNaN(newPriority) || newPriority < 1) {
+      showAlert("Invalid Priority", "Priority must be a positive number (1 or greater).");
+      setCategories([...categories]);
+      return;
+    }
+
     if (cat.priority === newPriority) return;
+
+    const duplicate = categories.find(
+      c => String(c._id) !== String(id) && Number(c.priority) === newPriority
+    );
+    if (duplicate) {
+      showAlert("Priority Conflict", `Priority ${newPriority} is already assigned to category "${duplicate.name}". Please choose a unique priority.`);
+      setCategories([...categories]);
+      return;
+    }
 
     // Optimistically update priority locally to prevent table re-layout lag
     setCategories(prev =>
@@ -219,6 +258,7 @@ export default function Category() {
         priority: newPriority,
         isActive: cat.isActive
       });
+      fetchCategories();
     } catch (err) {
       // Rollback on failure
       setCategories(prev =>
@@ -296,7 +336,7 @@ export default function Category() {
       );
     } else {
       nextItems = [...currentItems, {
-        contentType: item.contentType === "movie" ? "Movie" : "Series",
+        contentType: item.contentType === "movie" ? "Movie" : (item.contentType === "microdrama" ? "Microdrama" : "Series"),
         contentId: item,
       }];
     }
@@ -329,11 +369,20 @@ export default function Category() {
     const curatedItems = curatedMap[catId] || [];
     const searchQ = sectionSearches[slug] || "";
 
+    const catSlug = String(slug || catObj?.slug || "").toLowerCase();
+    const catName = String(catObj?.name || "").toLowerCase();
+    const targetCatId = String(catObj?._id || catId || "");
+
     let connected = contentList.filter(i => {
-      if (!Array.isArray(i.category)) return false;
-      return i.category.includes(slug) ||
-             (catObj && i.category.includes(catObj.name)) ||
-             (catObj && i.category.includes(catObj._id));
+      const catArr = Array.isArray(i.category)
+        ? i.category
+        : typeof i.category === "string"
+        ? i.category.split(",").map(s => s.trim())
+        : [];
+      return catArr.some(c => {
+        const str = String(c).toLowerCase().trim();
+        return str === catSlug || str === catName || str === targetCatId;
+      });
     });
 
     if (connected.length === 0) {
@@ -377,67 +426,185 @@ export default function Category() {
 
         <div className="wl-grid">
           {/* Selected Items */}
-          {selectedList.map((item, idx) => (
-            <div key={item._id} className="wl-card wl-card--selected">
-              <div className="wl-card-media" onClick={() => toggleCarouselItem(catId, slug, item, true)} title="Click to remove from homepage row">
-                <img src={imgUrl(item.poster)} alt="" className="wl-poster" />
-                <div className="wl-card-badge wl-card-badge--check"><Check size={10} /></div>
-                <label className="wl-card-pos" onClick={e => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', background: 'var(--primary)', padding: '3px 7px', borderRadius: '6px', cursor: 'text', boxShadow: '0 2px 4px rgba(0,0,0,0.3)' }} title="Type number to reorder">
-                  <span style={{ marginRight: '4px', fontSize: '10px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#000' }}>Pos</span>
-                  <input 
-                    className="pos-input-no-arrows"
-                    key={`pos-${catId}-${item._id}-${idx}`}
-                    type="number" 
-                    defaultValue={idx + 1}
-                    onBlur={e => {
-                      moveToPos(catId, idx, e.target.value);
-                      e.target.value = idx + 1;
-                    }}
-                    onKeyDown={e => {
-                      if(e.key === 'Enter') e.target.blur();
-                    }}
-                    style={{
-                      width: "32px",
-                      background: "rgba(0,0,0,0.25)",
-                      border: "1px dashed rgba(0,0,0,0.4)",
-                      color: "#000",
-                      fontWeight: "bold",
-                      fontSize: "12px",
-                      outline: "none",
-                      textAlign: "center",
-                      padding: "1px 0",
-                      borderRadius: "4px"
-                    }}
-                    min="1"
-                    max={selectedList.length}
+          {selectedList.map((item, idx) => {
+            const isHidden = Boolean(item.isHide);
+            const isAdult = Boolean(item.is18plus);
+
+            return (
+              <div 
+                key={item._id} 
+                className="wl-card wl-card--selected"
+                style={isHidden ? { border: "1px dashed rgba(239, 68, 68, 0.45)", borderRadius: "8px" } : undefined}
+              >
+                <div className="wl-card-media" onClick={() => toggleCarouselItem(catId, slug, item, true)} title="Click to remove from homepage row">
+                  <img 
+                    src={imgUrl(item.poster)} 
+                    alt="" 
+                    className="wl-poster" 
+                    style={isHidden ? { opacity: 0.62, filter: "brightness(0.85) saturate(0.8)" } : undefined}
                   />
-                  <Edit2 size={11} style={{ marginLeft: '4px', opacity: 0.8, color: '#000' }} />
-                </label>
-              </div>
-              <div className="wl-card-body">
-                <p className="wl-card-title">{item.title}</p>
-                <div className="wl-card-foot">
-                  <span className={`wl-type ${item.contentType}`}>{item.contentType}</span>
+                  {isHidden && (
+                    <div 
+                      style={{
+                        position: "absolute",
+                        top: 6,
+                        left: 6,
+                        background: "rgba(220, 38, 38, 0.92)",
+                        color: "#fff",
+                        padding: "2px 6px",
+                        borderRadius: "4px",
+                        fontSize: "9px",
+                        fontWeight: "700",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "3px",
+                        boxShadow: "0 2px 4px rgba(0,0,0,0.4)",
+                        letterSpacing: "0.4px",
+                        textTransform: "uppercase",
+                        zIndex: 2,
+                      }}
+                      title="Hidden from general audience"
+                    >
+                      <EyeOff size={10} />
+                      <span>{isAdult ? "18+ Hide" : "Hidden"}</span>
+                    </div>
+                  )}
+                  <div className="wl-card-badge wl-card-badge--check"><Check size={10} /></div>
+                  <label className="wl-card-pos" onClick={e => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', background: 'var(--primary)', padding: '3px 7px', borderRadius: '6px', cursor: 'text', boxShadow: '0 2px 4px rgba(0,0,0,0.3)' }} title="Type number to reorder">
+                    <span style={{ marginRight: '4px', fontSize: '10px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#000' }}>Pos</span>
+                    <input 
+                      className="pos-input-no-arrows"
+                      key={`pos-${catId}-${item._id}-${idx}`}
+                      type="number" 
+                      defaultValue={idx + 1}
+                      onBlur={e => {
+                        moveToPos(catId, idx, e.target.value);
+                        e.target.value = idx + 1;
+                      }}
+                      onKeyDown={e => {
+                        if(e.key === 'Enter') e.target.blur();
+                      }}
+                      style={{
+                        width: "32px",
+                        background: "rgba(0,0,0,0.25)",
+                        border: "1px dashed rgba(0,0,0,0.4)",
+                        color: "#000",
+                        fontWeight: "bold",
+                        fontSize: "12px",
+                        outline: "none",
+                        textAlign: "center",
+                        padding: "1px 0",
+                        borderRadius: "4px"
+                      }}
+                      min="1"
+                      max={selectedList.length}
+                    />
+                    <Edit2 size={11} style={{ marginLeft: '4px', opacity: 0.8, color: '#000' }} />
+                  </label>
+                </div>
+                <div className="wl-card-body">
+                  <p className="wl-card-title">{item.title}</p>
+                  <div className="wl-card-foot" style={{ flexWrap: "wrap", gap: "4px" }}>
+                    <span className={`wl-type ${item.contentType}`}>{item.contentType}</span>
+                    {isHidden && (
+                      <span 
+                        style={{
+                          fontSize: "9px",
+                          fontWeight: "700",
+                          padding: "1px 5px",
+                          borderRadius: "3px",
+                          background: "rgba(239, 68, 68, 0.15)",
+                          color: "#ef4444",
+                          border: "1px solid rgba(239, 68, 68, 0.35)",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "2px"
+                        }}
+                        title="This content is marked as hidden"
+                      >
+                        <EyeOff size={8} /> {isAdult ? "18+ Hidden" : "Hidden"}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           {/* Unselected Items */}
-          {unselected.map(item => (
-            <div key={item._id} className="wl-card wl-card--dim">
-              <div className="wl-card-media" onClick={() => toggleCarouselItem(catId, slug, item, false)} title="Click to add to homepage row">
-                <img src={imgUrl(item.poster)} alt="" className="wl-poster" />
-                <div className="wl-card-badge wl-card-badge--add"><Plus size={10} /></div>
-              </div>
-              <div className="wl-card-body">
-                <p className="wl-card-title">{item.title}</p>
-                <div className="wl-card-foot">
-                  <span className={`wl-type ${item.contentType}`}>{item.contentType}</span>
+          {unselected.map(item => {
+            const isHidden = Boolean(item.isHide);
+            const isAdult = Boolean(item.is18plus);
+
+            return (
+              <div 
+                key={item._id} 
+                className="wl-card wl-card--dim"
+                style={isHidden ? { border: "1px dashed rgba(239, 68, 68, 0.35)", borderRadius: "8px" } : undefined}
+              >
+                <div className="wl-card-media" onClick={() => toggleCarouselItem(catId, slug, item, false)} title="Click to add to homepage row">
+                  <img 
+                    src={imgUrl(item.poster)} 
+                    alt="" 
+                    className="wl-poster" 
+                    style={isHidden ? { opacity: 0.5, filter: "brightness(0.8) saturate(0.8)" } : undefined}
+                  />
+                  {isHidden && (
+                    <div 
+                      style={{
+                        position: "absolute",
+                        top: 6,
+                        left: 6,
+                        background: "rgba(220, 38, 38, 0.92)",
+                        color: "#fff",
+                        padding: "2px 6px",
+                        borderRadius: "4px",
+                        fontSize: "9px",
+                        fontWeight: "700",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "3px",
+                        boxShadow: "0 2px 4px rgba(0,0,0,0.4)",
+                        letterSpacing: "0.4px",
+                        textTransform: "uppercase",
+                        zIndex: 2,
+                      }}
+                      title="Hidden from general audience"
+                    >
+                      <EyeOff size={10} />
+                      <span>{isAdult ? "18+ Hide" : "Hidden"}</span>
+                    </div>
+                  )}
+                  <div className="wl-card-badge wl-card-badge--add"><Plus size={10} /></div>
+                </div>
+                <div className="wl-card-body">
+                  <p className="wl-card-title">{item.title}</p>
+                  <div className="wl-card-foot" style={{ flexWrap: "wrap", gap: "4px" }}>
+                    <span className={`wl-type ${item.contentType}`}>{item.contentType}</span>
+                    {isHidden && (
+                      <span 
+                        style={{
+                          fontSize: "9px",
+                          fontWeight: "700",
+                          padding: "1px 5px",
+                          borderRadius: "3px",
+                          background: "rgba(239, 68, 68, 0.15)",
+                          color: "#ef4444",
+                          border: "1px solid rgba(239, 68, 68, 0.35)",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "2px"
+                        }}
+                        title="This content is marked as hidden"
+                      >
+                        <EyeOff size={8} /> {isAdult ? "18+ Hidden" : "Hidden"}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     );
@@ -607,8 +774,8 @@ export default function Category() {
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') e.target.blur();
                         }}
-                        min="0"
-                        title="Type & press Enter or Blur to save priority order"
+                        min="1"
+                        title="Type & press Enter or Blur to save unique priority order"
                       />
                     </td>
                     <td style={{ textAlign: 'center' }}>
@@ -724,19 +891,47 @@ export default function Category() {
               </div>
 
               <div className="form-group" style={{ marginBottom: "18px" }}>
-                <label className="form-label" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-                  Display Priority
-                </label>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
+                  <label className="form-label" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px", margin: 0 }}>
+                    Display Priority
+                  </label>
+                  {(() => {
+                    const num = parseInt(priority, 10);
+                    if (!num || num < 1) return null;
+                    const conflict = categories.find(c => Number(c.priority) === num && String(c._id) !== String(editId));
+                    if (conflict) {
+                      return (
+                        <span style={{ fontSize: "11px", color: "#ef4444", fontWeight: 600, display: "flex", alignItems: "center", gap: "4px" }}>
+                          ⚠️ In use by: "{conflict.name}"
+                        </span>
+                      );
+                    }
+                    return (
+                      <span style={{ fontSize: "11px", color: "#10b981", fontWeight: 500 }}>
+                        ✓ Available
+                      </span>
+                    );
+                  })()}
+                </div>
                 <input
                   type="number"
                   className="form-input"
                   value={priority}
                   onChange={(e) => setPriority(e.target.value)}
-                  min="0"
-                  style={{ fontSize: "0.88rem" }}
+                  min="1"
+                  style={{
+                    fontSize: "0.88rem",
+                    borderColor: (() => {
+                      const num = parseInt(priority, 10);
+                      if (num && categories.some(c => Number(c.priority) === num && String(c._id) !== String(editId))) {
+                        return "#ef4444";
+                      }
+                      return undefined;
+                    })()
+                  }}
                 />
                 <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
-                  Higher priority values appear first on platform listings.
+                  Unique positive order number (1, 2, 3...). Controls display order on the platform.
                 </p>
               </div>
 

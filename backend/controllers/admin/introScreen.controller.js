@@ -16,10 +16,26 @@ exports.createIntroScreen = async (req, res) => {
       });
     }
 
+    let numOrder = parseInt(order, 10);
+    const maxScreen = await IntroScreen.findOne().sort({ order: -1 });
+    const maxOrder = maxScreen && maxScreen.order ? maxScreen.order : 0;
+
+    if (isNaN(numOrder) || numOrder < 1) {
+      numOrder = maxOrder + 1;
+    } else {
+      const existing = await IntroScreen.findOne({ order: numOrder });
+      if (existing) {
+        return res.status(400).json({
+          success: false,
+          message: `Sequence Step Order #${numOrder} is already in use by "${existing.title}". Please choose a unique step order.`,
+        });
+      }
+    }
+
     const introScreen = await IntroScreen.create({
       title,
       image,
-      order: order !== undefined ? order : 0,
+      order: numOrder,
     });
 
     return res.status(201).json({
@@ -128,7 +144,27 @@ exports.updateIntroScreen = async (req, res) => {
     }
 
     if (order !== undefined) {
-      introScreen.order = order;
+      const numOrder = parseInt(order, 10);
+      if (isNaN(numOrder) || numOrder < 1) {
+        return res.status(400).json({
+          success: false,
+          message: "Sequence Step Order must be a valid positive number (1 or greater).",
+        });
+      }
+
+      if (numOrder !== introScreen.order) {
+        const existing = await IntroScreen.findOne({
+          _id: { $ne: introScreen._id },
+          order: numOrder,
+        });
+        if (existing) {
+          return res.status(400).json({
+            success: false,
+            message: `Sequence Step Order #${numOrder} is already in use by "${existing.title}". Please choose a unique step order.`,
+          });
+        }
+        introScreen.order = numOrder;
+      }
     }
 
     await introScreen.save();
@@ -207,12 +243,21 @@ exports.reorderIntroScreens = async (req, res) => {
       }
     }
 
+    const orders = items.map((i) => parseInt(i.order, 10));
+    const uniqueOrders = new Set(orders);
+    if (uniqueOrders.size !== items.length) {
+      return res.status(400).json({
+        success: false,
+        message: "Duplicate sequence order numbers detected in reorder list",
+      });
+    }
+
     await Promise.all(
       items.map((item) =>
         IntroScreen.findByIdAndUpdate(
           item.id,
           {
-            order: item.order,
+            order: parseInt(item.order, 10),
           },
           {
             runValidators: true,

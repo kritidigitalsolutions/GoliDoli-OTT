@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Smartphone,
@@ -20,11 +20,13 @@ import {
   Type,
   Hash,
   Link as LinkIcon,
+  Upload,
   Wifi,
   Battery,
   Signal
 } from "lucide-react";
 import API from "../api/axios";
+import { uploadToBunny } from "../features/services/bunnyUpload";
 import "./Dashboard.css";
 import "./IntroScreens.css";
 
@@ -46,6 +48,11 @@ export default function IntroScreensPage() {
   });
   const [editId, setEditId] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [uploadMode, setUploadMode] = useState("file"); // "file" | "url"
+  const [uploadProgress, setUploadProgress] = useState(null);
+  const fileInputRef = useRef(null);
 
   // Custom Confirmation Dialog State
   const [dialog, setDialog] = useState({
@@ -113,6 +120,10 @@ export default function IntroScreensPage() {
       image: "",
       order: maxOrder,
     });
+    setImageFile(null);
+    setImagePreview("");
+    setUploadMode("file");
+    setUploadProgress(null);
     setEditId(null);
     setShowModal(true);
   };
@@ -123,6 +134,10 @@ export default function IntroScreensPage() {
       image: screen.image || "",
       order: screen.order !== undefined ? screen.order : 0,
     });
+    setImageFile(null);
+    setImagePreview(screen.image || "");
+    setUploadMode("file");
+    setUploadProgress(null);
     setEditId(screen._id);
     setShowModal(true);
   };
@@ -130,20 +145,80 @@ export default function IntroScreensPage() {
   const handleCloseModal = () => {
     setShowModal(false);
     setEditId(null);
+    setImageFile(null);
+    setImagePreview("");
+    setUploadProgress(null);
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (!file.type.startsWith("image/")) {
+        showAlert("Invalid File", "Please select a valid image file (PNG, JPG, WEBP).");
+        return;
+      }
+      setImageFile(file);
+      const previewUrl = URL.createObjectURL(file);
+      setImagePreview(previewUrl);
+      setForm((p) => ({ ...p, image: "" }));
+    }
+  };
+
+  const handleRemoveFile = () => {
+    setImageFile(null);
+    setImagePreview("");
+    setForm((p) => ({ ...p, image: "" }));
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.title.trim() || !form.image.trim()) {
-      return showAlert("Validation Error", "Title and Image URL are required.");
+    if (!form.title.trim()) {
+      return showAlert("Validation Error", "Title is required.");
+    }
+
+    if (!imageFile && !form.image.trim() && !imagePreview) {
+      return showAlert("Validation Error", "Please upload a banner image or enter an image URL.");
     }
 
     setLoading(true);
     try {
+      let finalImageUrl = form.image.trim();
+
+      if (imageFile) {
+        setUploadProgress(10);
+        finalImageUrl = await uploadToBunny(
+          imageFile,
+          "introscreens",
+          "banners",
+          (percent) => setUploadProgress(percent)
+        );
+      } else if (!finalImageUrl && imagePreview) {
+        finalImageUrl = imagePreview;
+      }
+
+      if (!finalImageUrl) {
+        throw new Error("Banner image is required");
+      }
+
+      const numOrder = parseInt(form.order, 10);
+      if (isNaN(numOrder) || numOrder < 1) {
+        throw new Error("Sequence Step Order must be a valid positive number (1 or greater).");
+      }
+
+      const duplicate = introScreens.find(
+        (s) => Number(s.order) === numOrder && String(s._id) !== String(editId)
+      );
+      if (duplicate) {
+        throw new Error(
+          `Sequence Step Order #${numOrder} is already in use by "${duplicate.title || 'Untitled'}". Please choose a unique step order.`
+        );
+      }
+
       const payload = {
         title: form.title.trim(),
-        image: form.image.trim(),
-        order: Number(form.order),
+        image: finalImageUrl,
+        order: numOrder,
       };
 
       if (editId) {
@@ -156,9 +231,10 @@ export default function IntroScreensPage() {
       fetchIntroScreens();
     } catch (err) {
       console.error("Submit error:", err);
-      showAlert("Error", err.response?.data?.message || "Failed to save intro screen.");
+      showAlert("Error", err.response?.data?.message || err.message || "Failed to save intro screen.");
     } finally {
       setLoading(false);
+      setUploadProgress(null);
     }
   };
 
@@ -182,21 +258,23 @@ export default function IntroScreensPage() {
   };
 
   const handleMoveOrder = async (index, direction) => {
-    const newScreens = [...introScreens];
     const targetIndex = direction === "up" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= introScreens.length) return;
 
-    if (targetIndex < 0 || targetIndex >= newScreens.length) return;
+    const newScreens = [...introScreens];
+    const [moved] = newScreens.splice(index, 1);
+    newScreens.splice(targetIndex, 0, moved);
 
-    // Swap order values
-    const tempOrder = newScreens[index].order;
-    newScreens[index].order = newScreens[targetIndex].order;
-    newScreens[targetIndex].order = tempOrder;
+    // Re-assign clean 1-based unique sequential orders to all screens
+    const updatedScreens = newScreens.map((s, idx) => ({
+      ...s,
+      order: idx + 1,
+    }));
 
-    // Local optimistic update
-    setIntroScreens([...newScreens].sort((a, b) => a.order - b.order));
+    setIntroScreens(updatedScreens);
 
     try {
-      const items = newScreens.map((s) => ({ id: s._id, order: s.order }));
+      const items = updatedScreens.map((s) => ({ id: s._id, order: s.order }));
       await API.patch("/admin/intro-screens/reorder", { items });
     } catch (err) {
       console.error("Reorder error:", err);
@@ -647,64 +725,219 @@ export default function IntroScreensPage() {
                     </div>
                   </div>
 
-                  {/* Banner Image URL Input */}
+                  {/* Banner Image with Upload / URL toggle */}
                   <div className="form-group" style={{ marginBottom: "16px" }}>
-                    <label className="form-label" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-                      Banner Image URL <span style={{ color: "var(--primary)" }}>*</span>
-                    </label>
-                    <div className="form-input-group">
-                      <LinkIcon size={15} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
-                      <input
-                        type="text"
-                        placeholder="https://example.com/intro-screen-1.png"
-                        value={form.image}
-                        onChange={(e) => setForm(p => ({ ...p, image: e.target.value }))}
-                        required
-                      />
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
+                      <label className="form-label" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px", margin: 0 }}>
+                        Banner Image <span style={{ color: "var(--primary)" }}>*</span>
+                      </label>
+                      <div className="uploader-mode-pills" style={{ margin: 0 }}>
+                        <button
+                          type="button"
+                          className={`mode-pill ${uploadMode === "file" ? "active" : ""}`}
+                          onClick={() => setUploadMode("file")}
+                        >
+                          <Upload size={12} /> File
+                        </button>
+                        <button
+                          type="button"
+                          className={`mode-pill ${uploadMode === "url" ? "active" : ""}`}
+                          onClick={() => setUploadMode("url")}
+                        >
+                          <LinkIcon size={12} /> URL
+                        </button>
+                      </div>
                     </div>
 
-                    {/* Enhanced Live Image Preview Card */}
-                    {form.image ? (
-                      <div className="intro-modal-preview-card">
-                        <div className="intro-modal-preview-header">
-                          <span className="intro-modal-preview-tag">
-                            <Eye size={11} /> LIVE PREVIEW
-                          </span>
-                          <button
-                            type="button"
-                            className="intro-modal-clear-btn"
-                            onClick={() => setForm(p => ({ ...p, image: "" }))}
-                            title="Clear Image URL"
-                          >
-                            <X size={12} /> Clear
-                          </button>
-                        </div>
-                        <div className="intro-modal-preview-body">
-                          <img
-                            src={form.image}
-                            alt="Screen Banner Preview"
-                            onError={(e) => {
-                              e.target.onerror = null;
-                              e.target.style.display = "none";
-                              const fallback = e.target.nextElementSibling;
-                              if (fallback) fallback.style.display = "flex";
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      style={{ display: "none" }}
+                      onChange={handleFileChange}
+                    />
+
+                    {uploadMode === "file" ? (
+                      <div
+                        className={`file-upload-box ${imagePreview || imageFile ? "has-file" : ""}`}
+                        onClick={() => !imagePreview && !imageFile && fileInputRef.current?.click()}
+                        style={{
+                          minHeight: "140px",
+                          position: "relative",
+                          cursor: imagePreview || imageFile ? "default" : "pointer",
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          border: "2px dashed var(--border)",
+                          borderRadius: "10px",
+                          padding: "16px",
+                          background: "var(--bg3)",
+                          transition: "all 0.2s ease",
+                        }}
+                      >
+                        {imagePreview || imageFile ? (
+                          <div style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
+                            <div style={{ width: "100%", maxHeight: "160px", overflow: "hidden", borderRadius: "8px", position: "relative" }}>
+                              <img
+                                src={imagePreview}
+                                alt="Banner Preview"
+                                style={{ width: "100%", height: "140px", objectFit: "cover", borderRadius: "8px", display: "block" }}
+                              />
+                              {uploadProgress !== null && (
+                                <div style={{
+                                  position: "absolute",
+                                  inset: 0,
+                                  background: "rgba(0,0,0,0.7)",
+                                  display: "flex",
+                                  flexDirection: "column",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  color: "#fff",
+                                  gap: "8px"
+                                }}>
+                                  <RefreshCw className="animate-spin" size={20} />
+                                  <span style={{ fontSize: "12px", fontWeight: 600 }}>Uploading... {uploadProgress}%</span>
+                                </div>
+                              )}
+                            </div>
+                            <div style={{ display: "flex", gap: "8px", width: "100%", justifyContent: "flex-end" }}>
+                              <button
+                                type="button"
+                                className="intro-modal-clear-btn"
+                                onClick={() => fileInputRef.current?.click()}
+                                style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
+                              >
+                                <Upload size={12} /> Replace File
+                              </button>
+                              <button
+                                type="button"
+                                className="intro-modal-clear-btn"
+                                onClick={handleRemoveFile}
+                                style={{ color: "var(--danger, #EF4444)" }}
+                              >
+                                <X size={12} /> Remove
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div style={{ textAlign: "center", pointerEvents: "none" }}>
+                            <div style={{
+                              width: "42px",
+                              height: "42px",
+                              borderRadius: "50%",
+                              background: "rgba(255, 209, 26, 0.1)",
+                              color: "var(--primary)",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              margin: "0 auto 10px auto"
+                            }}>
+                              <Upload size={20} />
+                            </div>
+                            <p style={{ margin: "0 0 4px 0", fontSize: "0.85rem", fontWeight: 600, color: "var(--text)" }}>
+                              Click to browse or drag & drop image
+                            </p>
+                            <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                              Supports PNG, JPG, WEBP (Recommended 1080x1920 or 16:9)
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <>
+                        <div className="form-input-group">
+                          <LinkIcon size={15} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
+                          <input
+                            type="text"
+                            placeholder="https://example.com/intro-screen-1.png"
+                            value={form.image}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setForm((p) => ({ ...p, image: val }));
+                              setImagePreview(val);
                             }}
                           />
-                          <div className="intro-preview-fallback" style={{ display: "none" }}>
-                            <ImageIcon size={22} style={{ color: "var(--text-muted)", marginBottom: 4 }} />
-                            <span>Preview placeholder (paste direct image link)</span>
-                          </div>
                         </div>
-                      </div>
-                    ) : null}
+
+                        {form.image ? (
+                          <div className="intro-modal-preview-card" style={{ marginTop: "10px" }}>
+                            <div className="intro-modal-preview-header">
+                              <span className="intro-modal-preview-tag">
+                                <Eye size={11} /> LIVE PREVIEW
+                              </span>
+                              <button
+                                type="button"
+                                className="intro-modal-clear-btn"
+                                onClick={() => {
+                                  setForm((p) => ({ ...p, image: "" }));
+                                  setImagePreview("");
+                                }}
+                                title="Clear Image URL"
+                              >
+                                <X size={12} /> Clear
+                              </button>
+                            </div>
+                            <div className="intro-modal-preview-body">
+                              <img
+                                src={form.image}
+                                alt="Screen Banner Preview"
+                                onError={(e) => {
+                                  e.target.onerror = null;
+                                  e.target.style.display = "none";
+                                  const fallback = e.target.nextElementSibling;
+                                  if (fallback) fallback.style.display = "flex";
+                                }}
+                              />
+                              <div className="intro-preview-fallback" style={{ display: "none" }}>
+                                <ImageIcon size={22} style={{ color: "var(--text-muted)", marginBottom: 4 }} />
+                                <span>Preview placeholder (paste direct image link)</span>
+                              </div>
+                            </div>
+                          </div>
+                        ) : null}
+                      </>
+                    )}
                   </div>
 
                   {/* Display Order Input */}
                   <div className="form-group" style={{ marginBottom: "6px" }}>
-                    <label className="form-label" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-                      Sequence Step Order
-                    </label>
-                    <div className="form-input-group">
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
+                      <label className="form-label" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px", margin: 0 }}>
+                        Sequence Step Order
+                      </label>
+                      {(() => {
+                        const num = parseInt(form.order, 10);
+                        if (!num || num < 1) return null;
+                        const conflict = introScreens.find(
+                          (s) => Number(s.order) === num && String(s._id) !== String(editId)
+                        );
+                        if (conflict) {
+                          return (
+                            <span style={{ fontSize: "11px", color: "#ef4444", fontWeight: 600, display: "flex", alignItems: "center", gap: "4px" }}>
+                              ⚠️ In use by: "{conflict.title || 'Untitled'}"
+                            </span>
+                          );
+                        }
+                        return (
+                          <span style={{ fontSize: "11px", color: "#10b981", fontWeight: 500 }}>
+                            ✓ Available
+                          </span>
+                        );
+                      })()}
+                    </div>
+                    <div 
+                      className="form-input-group"
+                      style={{
+                        borderColor: (() => {
+                          const num = parseInt(form.order, 10);
+                          if (num && introScreens.some((s) => Number(s.order) === num && String(s._id) !== String(editId))) {
+                            return "#ef4444";
+                          }
+                          return undefined;
+                        })()
+                      }}
+                    >
                       <Hash size={15} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
                       <input
                         type="number"
@@ -714,7 +947,7 @@ export default function IntroScreensPage() {
                       />
                     </div>
                     <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '6px 0 0 0', lineHeight: 1.4 }}>
-                      Lower order numbers appear first in the mobile app onboarding walkthrough.
+                      Unique sequence step (1, 2, 3...). Lower numbers appear first in the mobile app onboarding walkthrough.
                     </p>
                   </div>
                 </div>
@@ -726,11 +959,20 @@ export default function IntroScreensPage() {
                   <button 
                     type="submit" 
                     className="btn btn-primary" 
-                    disabled={loading || !form.title.trim() || !form.image.trim()}
-                    style={{ padding: "8px 22px", fontSize: "0.84rem", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6 }}
+                    disabled={loading || !form.title.trim() || (!form.image.trim() && !imageFile && !imagePreview)}
+                    style={{ 
+                      padding: "8px 22px", 
+                      fontSize: "0.84rem", 
+                      fontWeight: 600, 
+                      display: "inline-flex", 
+                      alignItems: "center", 
+                      gap: 6,
+                      opacity: (loading || !form.title.trim() || (!form.image.trim() && !imageFile && !imagePreview)) ? 0.6 : 1,
+                      cursor: (loading || !form.title.trim() || (!form.image.trim() && !imageFile && !imagePreview)) ? "not-allowed" : "pointer"
+                    }}
                   >
                     <Sparkles size={14} />
-                    {loading ? "Saving..." : (editId ? "Save Changes" : "Create Screen")}
+                    {loading ? (uploadProgress !== null ? `Uploading (${uploadProgress}%)...` : "Saving...") : (editId ? "Save Changes" : "Create Screen")}
                   </button>
                 </div>
               </form>

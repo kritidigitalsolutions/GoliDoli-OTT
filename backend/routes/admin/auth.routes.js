@@ -37,6 +37,7 @@ const allowedUploadFolders = {
   shortdramas: new Set(["posters", "banners", "trailers", "cast"]),
   dramaepisodes: new Set(["posters", "videos"]),
   profile: new Set(["others", "avatars"]),
+  introscreens: new Set(["banners", "images", "posters"]),
 };
 
 const allowedMimeTypes = new Set([
