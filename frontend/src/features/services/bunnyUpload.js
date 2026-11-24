@@ -29,6 +29,117 @@ const getExtension = (file) => {
   return ext ? `.${ext}` : "";
 };
 
+/**
+ * Automatically converts raster images (JPEG, PNG, etc.) to optimized WebP format.
+ * Scales down excessively large dimensions (capped at maxDimension, e.g. 1920px)
+ * while preserving aspect ratio and quality. Audio/video or SVG/GIF files are left untouched.
+ */
+export const convertImageToWebP = async (
+  file,
+  quality = 0.85,
+  maxDimension = 1920
+) => {
+  if (!file || typeof window === "undefined") {
+    return file;
+  }
+
+  const isImageMime = file.type && file.type.startsWith("image/");
+  const fileName = file.name || "";
+  const isImageExt = /\.(jpg|jpeg|png|bmp|webp)$/i.test(fileName);
+
+  // If not an image, return original untouched (e.g. mp3 audio, video)
+  if (!isImageMime && !isImageExt) {
+    return file;
+  }
+
+  // Preserve animated GIFs and vector SVGs
+  if (
+    file.type === "image/gif" ||
+    file.type === "image/svg+xml" ||
+    /\.svg$/i.test(fileName) ||
+    /\.gif$/i.test(fileName)
+  ) {
+    return file;
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      try {
+        let width = img.naturalWidth || img.width;
+        let height = img.naturalHeight || img.height;
+
+        if (!width || !height) {
+          return resolve(file);
+        }
+
+        // Proportional scale down if exceeds maxDimension
+        if (width > maxDimension || height > maxDimension) {
+          if (width > height) {
+            height = Math.round((height * maxDimension) / width);
+            width = maxDimension;
+          } else {
+            width = Math.round((width * maxDimension) / height);
+            height = maxDimension;
+          }
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+
+        if (!ctx) {
+          return resolve(file);
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, width, height);
+
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              return resolve(file);
+            }
+
+            const dotIndex = fileName.lastIndexOf(".");
+            const baseName =
+              dotIndex !== -1 ? fileName.substring(0, dotIndex) : fileName || "image";
+            const webpFileName = `${baseName}.webp`;
+
+            const webpFile = new File([blob], webpFileName, {
+              type: "image/webp",
+              lastModified: Date.now(),
+            });
+
+            console.log(
+              `[WebP Optimizer] Converted "${fileName}" (${(file.size / 1024).toFixed(1)} KB) -> "${webpFileName}" (${(webpFile.size / 1024).toFixed(1)} KB)`
+            );
+
+            resolve(webpFile);
+          },
+          "image/webp",
+          quality
+        );
+      } catch (err) {
+        console.warn("[WebP Optimizer] Conversion failed, using original file:", err);
+        resolve(file);
+      }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
+};
+
 const uploadThroughBackend = async (
   file,
   type,
@@ -146,6 +257,15 @@ export const uploadToBunny = async (
 ) => {
   if (!file) return "";
 
+  // Automatically optimize images to high-performance WebP
+  let fileToUpload = file;
+  try {
+    fileToUpload = await convertImageToWebP(file);
+  } catch (optErr) {
+    console.warn("WebP conversion fallback to original:", optErr);
+    fileToUpload = file;
+  }
+
   console.log(
     "USING DIRECT BUNNY UPLOAD FOR:",
     subfolder
@@ -153,7 +273,7 @@ export const uploadToBunny = async (
 
   try {
     return await uploadDirectToBunny(
-      file,
+      fileToUpload,
       type,
       subfolder,
       onProgress
@@ -171,7 +291,7 @@ export const uploadToBunny = async (
     }
 
     return uploadThroughBackend(
-      file,
+      fileToUpload,
       type,
       subfolder,
       onProgress

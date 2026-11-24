@@ -145,7 +145,7 @@ export default function NotificationsPage() {
   // ── Fetch users for searchable dropdown ───────────────────────────────
   const fetchUsers = useCallback(async () => {
     try {
-      const res = await API.get("/admin/users");
+      const res = await API.get("/admin/users?limit=1000");
       setUsers(res.data.users || res.data.data || []);
     } catch {
       // Non-critical — fallback to empty list

@@ -38,6 +38,8 @@ const allowedUploadFolders = {
   dramaepisodes: new Set(["posters", "videos"]),
   profile: new Set(["others", "avatars"]),
   introscreens: new Set(["banners", "images", "posters"]),
+  audiostories: new Set(["covers", "banners", "episodes", "posters"]),
+  aireels: new Set(["posters", "thumbnails", "videos"]),
 };
 
 const allowedMimeTypes = new Set([

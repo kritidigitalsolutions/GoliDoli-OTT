@@ -53,6 +53,10 @@ exports.getCategoryContent = async (req, res) => {
 
     let contents = [];
 
+    // 1. Resolve any admin-curated content (pinned items at custom positions)
+    let curatedList = [];
+    const curatedIds = new Set();
+
     if (category.curatedContent && category.curatedContent.length > 0) {
       // Return curated (admin-selected) content in the saved order
       const movieIds = category.curatedContent.filter(i => i.contentType === "Movie").map(i => i.contentId);
@@ -60,16 +64,16 @@ exports.getCategoryContent = async (req, res) => {
       const microdramaIds = category.curatedContent.filter(i => i.contentType === "Microdrama").map(i => i.contentId);
 
       const [movies, series, microdramas] = await Promise.all([
-        movieIds.length > 0 ? Movie.find({ _id: { $in: movieIds } }).lean() : [],
-        seriesIds.length > 0 ? Series.find({ _id: { $in: seriesIds } }).lean() : [],
-        microdramaIds.length > 0 ? Microdrama.find({ _id: { $in: microdramaIds } }).lean() : []
+        movieIds.length > 0 ? Movie.find({ _id: { $in: movieIds }, isPublished: true }).lean() : [],
+        seriesIds.length > 0 ? Series.find({ _id: { $in: seriesIds }, isPublished: true }).lean() : [],
+        microdramaIds.length > 0 ? Microdrama.find({ _id: { $in: microdramaIds }, isPublished: true }).lean() : []
       ]);
 
       const movieMap = new Map(movies.map(m => [m._id.toString(), { ...m, contentType: "Movie" }]));
       const seriesMap = new Map(series.map(s => [s._id.toString(), { ...s, contentType: "Series" }]));
       const microdramaMap = new Map(microdramas.map(d => [d._id.toString(), { ...d, contentType: "Microdrama" }]));
 
-      contents = category.curatedContent
+      curatedList = category.curatedContent
         .map((item, index) => {
           const idStr = item.contentId.toString();
           let contentData = null;
@@ -77,34 +81,46 @@ exports.getCategoryContent = async (req, res) => {
           else if (item.contentType === "Series") contentData = seriesMap.get(idStr);
           else if (item.contentType === "Microdrama") contentData = microdramaMap.get(idStr);
 
-          return contentData ? { ...contentData, position: item.position || index + 1 } : null;
+          if (contentData) {
+            curatedIds.add(idStr);
+            return { ...contentData, position: item.position || index + 1 };
+          }
+          return null;
         })
         .filter(Boolean);
-    } else {
-      // Fallback: fetch all content tagged with this category (case-insensitive & matching name, slug, or ID)
-      const categoryRegex = new RegExp(`^${category.name}$|^${category.slug}$`, "i");
-      const categoryFilter = {
-        isPublished: true,
-        $or: [
-          { category: { $regex: categoryRegex } },
-          { category: category._id.toString() },
-          { category: category._id }
-        ]
-      };
-      
-      const [movies, series, microdramas] = await Promise.all([
-        Movie.find(categoryFilter).lean(),
-        Series.find(categoryFilter).lean(),
-        Microdrama.find(categoryFilter).lean()
-      ]);
-
-      contents = [
-        ...movies.map(m => ({ ...m, contentType: "Movie" })),
-        ...series.map(s => ({ ...s, contentType: "Series" })),
-        ...microdramas.map(d => ({ ...d, contentType: "Microdrama" }))
-      ].sort((a, b) => (b.priority || 0) - (a.priority || 0) || new Date(b.createdAt) - new Date(a.createdAt))
-       .map((item, index) => ({ ...item, position: index + 1 }));
     }
+
+    // 2. Automatically fetch all other published content tagged with this category (case-insensitive & matching name, slug, or ID)
+    const categoryRegex = new RegExp(`^${category.name}$|^${category.slug}$`, "i");
+    const categoryFilter = {
+      isPublished: true,
+      $or: [
+        { category: { $regex: categoryRegex } },
+        { category: category._id.toString() },
+        { category: category._id }
+      ]
+    };
+
+    const [taggedMovies, taggedSeries, taggedMicrodramas] = await Promise.all([
+      Movie.find(categoryFilter).lean(),
+      Series.find(categoryFilter).lean(),
+      Microdrama.find(categoryFilter).lean()
+    ]);
+
+    // 3. Filter out items that are already in curatedList to avoid duplicate cards
+    const uncuratedTagged = [
+      ...taggedMovies.map(m => ({ ...m, contentType: "Movie" })),
+      ...taggedSeries.map(s => ({ ...s, contentType: "Series" })),
+      ...taggedMicrodramas.map(d => ({ ...d, contentType: "Microdrama" }))
+    ]
+      .filter(item => !curatedIds.has(item._id.toString()))
+      .sort((a, b) => (b.priority || 0) - (a.priority || 0) || new Date(b.createdAt) - new Date(a.createdAt));
+
+    // 4. Merge: Curated items first, followed by all remaining tagged content
+    contents = [...curatedList, ...uncuratedTagged].map((item, index) => ({
+      ...item,
+      position: index + 1
+    }));
 
     return res.status(200).json({
       success: true,
