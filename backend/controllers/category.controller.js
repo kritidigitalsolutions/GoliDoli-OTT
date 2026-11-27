@@ -2,6 +2,7 @@ const Category = require("../models/category.model");
 const Movie = require("../models/movie.model");
 const Series = require("../models/series.model");
 const Microdrama = require("../models/microdrama.model");
+const { getContentVisibilityFilter } = require("../utils/contentVisibility.helper");
 
 const CONTENT_SELECT = "title poster banner slug isPremium isPublished isHide releaseDate priority rating is18plus duration releaseYear";
 
@@ -53,6 +54,8 @@ exports.getCategoryContent = async (req, res) => {
 
     let contents = [];
 
+    const visibilityFilter = getContentVisibilityFilter(req);
+
     // 1. Resolve any admin-curated content (pinned items at custom positions)
     let curatedList = [];
     const curatedIds = new Set();
@@ -64,9 +67,9 @@ exports.getCategoryContent = async (req, res) => {
       const microdramaIds = category.curatedContent.filter(i => i.contentType === "Microdrama").map(i => i.contentId);
 
       const [movies, series, microdramas] = await Promise.all([
-        movieIds.length > 0 ? Movie.find({ _id: { $in: movieIds }, isPublished: true }).lean() : [],
-        seriesIds.length > 0 ? Series.find({ _id: { $in: seriesIds }, isPublished: true }).lean() : [],
-        microdramaIds.length > 0 ? Microdrama.find({ _id: { $in: microdramaIds }, isPublished: true }).lean() : []
+        movieIds.length > 0 ? Movie.find({ _id: { $in: movieIds }, isPublished: true, ...visibilityFilter }).lean() : [],
+        seriesIds.length > 0 ? Series.find({ _id: { $in: seriesIds }, isPublished: true, ...visibilityFilter }).lean() : [],
+        microdramaIds.length > 0 ? Microdrama.find({ _id: { $in: microdramaIds }, isPublished: true, ...visibilityFilter }).lean() : []
       ]);
 
       const movieMap = new Map(movies.map(m => [m._id.toString(), { ...m, contentType: "Movie" }]));
@@ -94,6 +97,7 @@ exports.getCategoryContent = async (req, res) => {
     const categoryRegex = new RegExp(`^${category.name}$|^${category.slug}$`, "i");
     const categoryFilter = {
       isPublished: true,
+      ...visibilityFilter,
       $or: [
         { category: { $regex: categoryRegex } },
         { category: category._id.toString() },

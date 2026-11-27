@@ -4,6 +4,7 @@ const Episode = require("../models/episode.model");
 // The persisted collection predates the microdrama name; keep using it to retain existing data.
 const Microdrama = require("../models/microdrama.model");
 const MicrodramaEpisode = require("../models/microdramaEpisode.model");
+const { getContentVisibilityFilter } = require("../utils/contentVisibility.helper");
 
 const tokenMatchesType = (token, docType) => {
   const t = token.toLowerCase();
@@ -35,7 +36,7 @@ const tokenMatchesType = (token, docType) => {
   return false;
 };
 
-const buildModelFilter = (docType, reqQuery) => {
+const buildModelFilter = (docType, reqQuery, req = null) => {
   const searchParam = String(reqQuery.search || reqQuery.query || "").trim();
   const typeParam = String(reqQuery.type || "").trim().toLowerCase();
   const genreParam = String(reqQuery.genre || "").trim();
@@ -62,8 +63,9 @@ const buildModelFilter = (docType, reqQuery) => {
     }
   }
 
-  // 2. Base conditions
-  const conditions = [{ isPublished: true }];
+  // 2. Base conditions including platform-aware 18+ and isHide filters
+  const visibilityFilter = req ? getContentVisibilityFilter(req) : {};
+  const conditions = [{ isPublished: true, ...visibilityFilter }];
 
   // 3. Add explicit criteria filters
   if (genreParam) {
@@ -170,19 +172,21 @@ const getLandingContent = async (req, res) => {
   try {
     const contentProjection = "-videoUrl -trailerUrl -__v";
     const episodeProjection = "-videoUrl -__v";
+    const visibilityFilter = getContentVisibilityFilter(req);
+    const baseQuery = { isPublished: true, ...visibilityFilter };
 
     const [movies, series, microdramas] = await Promise.all([
-      Movie.find({ isPublished: true })
+      Movie.find(baseQuery)
         .select(contentProjection)
         .sort({ priority: -1, createdAt: -1 })
         .limit(20)
         .lean(),
-      Series.find({ isPublished: true })
+      Series.find(baseQuery)
         .select(contentProjection)
         .sort({ priority: -1, createdAt: -1 })
         .limit(20)
         .lean(),
-      Microdrama.find({ isPublished: true })
+      Microdrama.find(baseQuery)
         .select(contentProjection)
         .sort({ priority: -1, createdAt: -1 })
         .limit(20)
@@ -231,9 +235,9 @@ const getLandingContent = async (req, res) => {
 
 const getHomeContent = async (req, res) => {
   try {
-    const movieFilter = buildModelFilter("movie", req.query);
-    const seriesFilter = buildModelFilter("series", req.query);
-    const microdramaFilter = buildModelFilter("microdrama", req.query);
+    const movieFilter = buildModelFilter("movie", req.query, req);
+    const seriesFilter = buildModelFilter("series", req.query, req);
+    const microdramaFilter = buildModelFilter("microdrama", req.query, req);
 
     const hasSearch = Boolean(
       req.query.search ||
@@ -304,9 +308,9 @@ const getHomeContent = async (req, res) => {
 
 const searchContent = async (req, res) => {
   try {
-    const movieFilter = buildModelFilter("movie", req.query);
-    const seriesFilter = buildModelFilter("series", req.query);
-    const microdramaFilter = buildModelFilter("microdrama", req.query);
+    const movieFilter = buildModelFilter("movie", req.query, req);
+    const seriesFilter = buildModelFilter("series", req.query, req);
+    const microdramaFilter = buildModelFilter("microdrama", req.query, req);
 
     const hasSearch = Boolean(
       req.query.search ||

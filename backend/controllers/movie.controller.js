@@ -1,4 +1,5 @@
 const Movie = require("../models/movie.model");
+const { getContentVisibilityFilter } = require("../utils/contentVisibility.helper");
 
 const getSearchFilter = (search) => {
   const term = String(search || "").trim();
@@ -19,7 +20,8 @@ const getAllMovies = async (req, res) => {
     const limit = Number(req.query.limit) || 20;
 
     const skip = (page - 1) * limit;
-    const filter = { isPublished: true, ...getSearchFilter(req.query.search) };
+    const visibilityFilter = getContentVisibilityFilter(req);
+    const filter = { isPublished: true, ...visibilityFilter, ...getSearchFilter(req.query.search) };
 
     const movies = await Movie.find(filter)
       .sort({ priority: 1, createdAt: -1 })
