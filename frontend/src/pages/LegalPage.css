@@ -6,8 +6,10 @@
 .legal-page {
   position: relative;
   width: 100%;
+  min-width: 0;
   max-width: 1400px;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 /* ── Toast Notifications ── */
@@ -325,17 +327,20 @@ body.light .legal-search-input {
 /* ── Documents Grid Layout ── */
 .legal-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 20px;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   .legal-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 }
 
 .legal-card {
+  min-width: 0;
+  box-sizing: border-box;
   background: var(--bg2);
   border: 1px solid var(--border);
   border-radius: var(--radius, 12px);
@@ -363,13 +368,21 @@ body.light .legal-card {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
 
 .legal-card-title-wrap {
   display: flex;
   align-items: flex-start;
   gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.legal-card-title-wrap > div:last-child {
+  min-width: 0;
+  flex: 1;
 }
 
 .legal-card-icon-box {
@@ -387,6 +400,7 @@ body.light .legal-card {
   font-weight: 700;
   color: var(--text);
   line-height: 1.3;
+  word-break: break-word;
 }
 
 body.light .legal-card-title {
@@ -794,4 +808,119 @@ body.light .legal-modal-footer {
 body.light .legal-empty-box {
   background: #ffffff;
   border-color: #cbd5e1;
+}
+
+/* ── Mobile Responsive Overrides ── */
+@media (max-width: 768px) {
+  .legal-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .legal-search-wrap {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .legal-add-btn {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+@media (max-width: 540px) {
+  .legal-header-banner {
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .legal-header-banner > div:first-child {
+    min-width: 0;
+  }
+
+  .legal-header-banner .pg-title {
+    font-size: 1.25rem;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .legal-stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .legal-stat-chip {
+    min-width: 0;
+    padding: 10px 6px;
+  }
+
+  .legal-stat-val {
+    font-size: 1.15rem;
+  }
+
+  .legal-stat-lbl {
+    font-size: 0.6rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .legal-filter-pill {
+    padding: 6px 12px;
+    font-size: 0.76rem;
+  }
+
+  .legal-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .legal-card-body {
+    padding: 12px;
+  }
+
+  .legal-card-foot {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .legal-meta-info {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .legal-modal-backdrop {
+    padding: 12px;
+  }
+
+  .legal-modal-header,
+  .legal-modal-body,
+  .legal-modal-footer {
+    padding: 14px 16px;
+  }
+
+  .legal-textarea-field {
+    min-height: 160px;
+  }
+
+  .legal-modal-footer {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .legal-footer-btns {
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .legal-toast {
+    left: 12px;
+    right: 12px;
+    bottom: 16px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+  }
 }

@@ -635,7 +635,7 @@ export default function PlansPage() {
   };
 
   return (
-    <div className="page-section">
+    <div className="page-section plans-page">
       {/* ── Page Header ── */}
       <div className="pg-header">
         <div>
@@ -645,7 +645,7 @@ export default function PlansPage() {
           </h1>
           <p className="pg-sub">Configure membership tiers, pricing models, and subscriber benefits</p>
         </div>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <div className="plans-header-actions" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <button
             className="btn btn-ghost"
             onClick={fetchPlans}
@@ -1094,7 +1094,7 @@ export default function PlansPage() {
                   of {filteredAndSortedPlans.length} plans
                 </span>
 
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <div className="plans-pagination-controls" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <span style={{ fontSize: "0.74rem", color: "var(--text-muted)" }}>Per page:</span>
                     <select
@@ -1314,7 +1314,7 @@ export default function PlansPage() {
                   of {filteredAndSortedPlans.length} plans
                 </span>
 
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <div className="plans-pagination-controls" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <span style={{ fontSize: "0.74rem", color: "var(--text-muted)" }}>Per page:</span>
                     <select
@@ -1447,7 +1447,7 @@ export default function PlansPage() {
                   </div>
 
                   <div className="plan-form-row">
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 4 }}>
                       <label className="plan-form-label">Display Order (#)</label>
                       {form.sortOrder && (() => {
                         const ord = Number(form.sortOrder);
@@ -1706,11 +1706,11 @@ export default function PlansPage() {
               </button>
             </div>
 
-            <div className="modal-body" style={{ padding: 22 }}>
+            <div className="modal-body plan-view-modal-body" style={{ padding: 22 }}>
               <div
+                className="plan-view-details-grid"
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(2, 1fr)",
                   gap: 12,
                 }}
               >
@@ -1888,7 +1888,7 @@ export default function PlansPage() {
                     <div
                       style={{
                         display: "grid",
-                        gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+                        gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 200px), 1fr))",
                         gap: 8,
                       }}
                     >

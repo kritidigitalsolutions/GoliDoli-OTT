@@ -5,8 +5,10 @@
 .help-page {
   position: relative;
   width: 100%;
+  min-width: 0;
   max-width: 1400px;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 /* ── Toast Notifications ── */
@@ -173,11 +175,13 @@ body.light .help-section-title {
 
 .help-channels-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 18px;
 }
 
 .help-channel-card {
+  min-width: 0;
+  box-sizing: border-box;
   background: var(--bg3);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm, 10px);
@@ -203,6 +207,8 @@ body.light .help-channel-card {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .help-channel-lbl {
@@ -213,7 +219,9 @@ body.light .help-channel-card {
   color: var(--text-muted);
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
 }
 
 .help-channel-val {
@@ -359,17 +367,20 @@ body.light .help-filter-pill {
 /* ── FAQ Cards Grid ── */
 .help-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 20px;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   .help-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 }
 
 .help-card {
+  min-width: 0;
+  box-sizing: border-box;
   background: var(--bg2);
   border: 1px solid var(--border);
   border-radius: var(--radius, 12px);
@@ -397,7 +408,8 @@ body.light .help-card {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
 
 .help-card-title {
@@ -405,6 +417,9 @@ body.light .help-card {
   font-weight: 700;
   color: var(--text);
   line-height: 1.45;
+  min-width: 0;
+  flex: 1;
+  word-break: break-word;
 }
 
 body.light .help-card-title {
@@ -801,6 +816,121 @@ body.light .legal-toggle-btn:hover {
   background: rgba(37, 211, 102, 0.12);
   color: #25D366;
   border: 1px solid rgba(37, 211, 102, 0.3);
-  margin-left: 6px;
+  margin-left: 2px;
   white-space: nowrap;
+}
+
+/* ── Mobile Responsive Overrides ── */
+@media (max-width: 768px) {
+  .help-channels-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .help-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .help-search-wrap {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .help-add-btn {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+@media (max-width: 540px) {
+  .help-header-banner {
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .help-header-banner .pg-title {
+    font-size: 1.25rem;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .help-stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .help-stat-chip {
+    min-width: 0;
+    padding: 10px 6px;
+  }
+
+  .help-stat-val {
+    font-size: 1.15rem;
+  }
+
+  .help-stat-lbl {
+    font-size: 0.6rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .help-channels-section {
+    padding: 14px;
+    margin-bottom: 20px;
+  }
+
+  .help-section-title {
+    font-size: 0.98rem;
+    margin-bottom: 12px;
+  }
+
+  .help-channel-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .help-channel-val {
+    font-size: 1rem;
+  }
+
+  .help-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .help-card-foot {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .help-filter-pill {
+    padding: 6px 12px;
+    font-size: 0.76rem;
+  }
+
+  .help-modal-backdrop {
+    padding: 12px;
+  }
+
+  .help-modal-header,
+  .help-modal-body,
+  .help-modal-footer {
+    padding: 14px 16px;
+  }
+
+  .help-modal-footer {
+    flex-wrap: wrap;
+  }
+
+  .help-toast {
+    left: 12px;
+    right: 12px;
+    bottom: 16px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+  }
 }

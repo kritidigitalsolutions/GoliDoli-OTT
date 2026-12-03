@@ -572,12 +572,12 @@ export default function HomeBannersPage() {
             <table className="tbl tbl-banners">
               <thead>
                 <tr>
-                  <th style={{ width: "100px", textAlign: "center" }}>Order</th>
-                  <th style={{ width: "130px" }}>Banner Image</th>
+                  <th style={{ width: "110px", textAlign: "center" }}>Order</th>
+                  <th style={{ width: "145px" }}>Banner Image</th>
                   <th>Content Title</th>
-                  <th style={{ width: "160px" }}>Type</th>
+                  <th style={{ width: "120px" }}>Type</th>
                   <th style={{ width: "90px", textAlign: "center" }}>Status</th>
-                  <th style={{ width: "130px", textAlign: "center" }}>Actions</th>
+                  <th style={{ width: "145px", textAlign: "center" }}>Actions</th>
                 </tr>
               </thead>
 

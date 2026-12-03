@@ -6,8 +6,14 @@
 .notif-page {
   position: relative;
   width: 100%;
+  min-width: 0;
   max-width: 1400px;
   margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.notif-header-left {
+  min-width: 0;
 }
 
 /* ── Toast Notifications ── */
@@ -170,6 +176,9 @@ body.light .notif-stat-chip.s-gold .notif-stat-val {
 }
 
 .notif-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   background: var(--bg2);
   border: 1px solid var(--border);
   border-radius: var(--radius, 12px);
@@ -245,10 +254,12 @@ body.light .notif-card-icon.brand-accent {
 
 .notif-col-12 {
   width: 100%;
+  min-width: 0;
 }
 
 .notif-col-6 {
   width: calc(50% - 10px);
+  min-width: 0;
 }
 
 @media (max-width: 680px) {
@@ -261,6 +272,7 @@ body.light .notif-card-icon.brand-accent {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .notif-label {
@@ -462,10 +474,16 @@ body.light .notif-user-name {
 .notif-user-meta {
   font-size: 0.76rem;
   color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ── Attachment Box & Segmented Control ── */
 .notif-attachment-box {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   background: var(--bg3);
   border: 1px dashed var(--border2);
   border-radius: var(--radius-sm, 8px);
@@ -1052,6 +1070,9 @@ body.light .notif-target-pill {
   border-radius: var(--radius, 12px);
   width: 100%;
   max-width: 520px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
   box-shadow: var(--shadow-lg);
   overflow: hidden;
   animation: notifPop 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -1121,6 +1142,7 @@ body.light .notif-modal-header-title h3 {
 
 .notif-modal-body {
   padding: 24px;
+  overflow-y: auto;
 }
 
 .notif-modal-chip-row {
@@ -1229,4 +1251,139 @@ body.light .notif-modal-url {
 
 body.light .notif-modal-footer {
   border-top-color: #f1f5f9;
+}
+
+/* ── Mobile Responsive Overrides ── */
+@media (max-width: 680px) {
+  .notif-page .segmented-switch {
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    border-radius: 14px;
+  }
+
+  .notif-page .segmented-switch-btn {
+    padding: 6px 12px !important;
+    font-size: 0.78rem;
+  }
+
+  .notif-history-actions {
+    width: 100%;
+  }
+
+  .notif-history-search {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .notif-history-search input,
+  .notif-history-search input:focus {
+    width: 100%;
+  }
+}
+
+@media (max-width: 540px) {
+  .notif-header-banner {
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .notif-header-banner .pg-title {
+    font-size: 1.25rem;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .notif-stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .notif-stat-chip {
+    min-width: 0;
+    padding: 10px 6px;
+  }
+
+  .notif-stat-val {
+    font-size: 1.15rem;
+  }
+
+  .notif-stat-lbl {
+    font-size: 0.6rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .notif-form-wrap {
+    margin-bottom: 20px;
+  }
+
+  .notif-card,
+  .notif-history-card {
+    padding: 16px;
+  }
+
+  .notif-card-header {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+
+  .notif-form-grid {
+    gap: 14px;
+  }
+
+  .notif-input {
+    padding: 10px 12px;
+    font-size: 0.86rem;
+  }
+
+  .notif-attachment-box {
+    padding: 12px;
+  }
+
+  .notif-btn-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .notif-send-btn,
+  .notif-clear-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .notif-history-title {
+    flex-wrap: wrap;
+    font-size: 1rem;
+  }
+
+  .notif-table th,
+  .notif-table td {
+    padding: 10px 12px;
+  }
+
+  .notif-modal-backdrop {
+    padding: 12px;
+  }
+
+  .notif-modal-header,
+  .notif-modal-body,
+  .notif-modal-footer {
+    padding: 14px 16px;
+  }
+
+  .notif-modal-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .notif-toast {
+    left: 12px;
+    right: 12px;
+    bottom: 16px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+  }
 }

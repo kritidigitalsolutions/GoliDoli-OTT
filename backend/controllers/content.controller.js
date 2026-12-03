@@ -15,7 +15,14 @@ const tokenMatchesType = (token, docType) => {
   }
 
   if (docType === "series") {
-    return "series".startsWith(t) || t === "series" || t === "ser";
+    return (
+      "series".startsWith(t) ||
+      t === "series" ||
+      t === "ser" ||
+      t === "web" ||
+      t === "webseries" ||
+      t === "web-series"
+    );
   }
 
   if (docType === "microdrama") {
@@ -46,13 +53,21 @@ const buildModelFilter = (docType, reqQuery, req = null) => {
   const isPremiumParam = reqQuery.isPremium !== undefined ? reqQuery.isPremium === "true" || reqQuery.isPremium === "1" : null;
   const isComingSoonParam = reqQuery.isComingSoon !== undefined ? reqQuery.isComingSoon === "true" || reqQuery.isComingSoon === "1" : null;
   const isPopularParam = reqQuery.isPopular !== undefined ? reqQuery.isPopular === "true" || reqQuery.isPopular === "1" : null;
+  const is18plusParam = reqQuery.is18plus !== undefined ? reqQuery.is18plus === "true" || reqQuery.is18plus === "1" : null;
 
   // 1. If explicit ?type=... is provided, check if this docType matches requested type
   if (typeParam) {
     let requestedType = null;
     if (typeParam === "movie" || typeParam === "movies" || typeParam === "mov") {
       requestedType = "movie";
-    } else if (typeParam === "series" || typeParam === "ser") {
+    } else if (
+      typeParam === "series" ||
+      typeParam === "ser" ||
+      typeParam === "web" ||
+      typeParam === "webseries" ||
+      typeParam === "web-series" ||
+      typeParam === "web series"
+    ) {
       requestedType = "series";
     } else if (typeParam === "microdrama" || typeParam === "microdramas" || typeParam === "drama" || typeParam === "dramas" || typeParam === "mic") {
       requestedType = "microdrama";
@@ -99,9 +114,20 @@ const buildModelFilter = (docType, reqQuery, req = null) => {
     conditions.push({ isPopular: isPopularParam });
   }
 
+  if (is18plusParam !== null) {
+    conditions.push({ is18plus: is18plusParam });
+  }
+
   // 4. Token-based flexible search across fields AND type
   if (searchParam) {
-    const tokens = searchParam.split(/\s+/).filter(Boolean);
+    let remainingSearch = searchParam;
+    const adultPhraseRegex = /(?:^|\s)(?:bold\s+content|adult\s+content|18\s+plus|18\+|bold)(?=\s|$)/gi;
+    if (adultPhraseRegex.test(remainingSearch)) {
+      conditions.push({ is18plus: true });
+      remainingSearch = remainingSearch.replace(adultPhraseRegex, " ").trim();
+    }
+
+    const tokens = remainingSearch.split(/\s+/).filter(Boolean);
 
     for (const token of tokens) {
       // If token matches content-type for this model, it matches type
@@ -249,7 +275,8 @@ const getHomeContent = async (req, res) => {
         req.query.releaseYear ||
         req.query.isPremium !== undefined ||
         req.query.isComingSoon !== undefined ||
-        req.query.isPopular !== undefined
+        req.query.isPopular !== undefined ||
+        req.query.is18plus !== undefined
     );
 
     const moviesQuery = movieFilter ? Movie.find(movieFilter).sort({ priority: -1, createdAt: -1 }) : null;
@@ -322,7 +349,8 @@ const searchContent = async (req, res) => {
         req.query.releaseYear ||
         req.query.isPremium !== undefined ||
         req.query.isComingSoon !== undefined ||
-        req.query.isPopular !== undefined
+        req.query.isPopular !== undefined ||
+        req.query.is18plus !== undefined
     );
 
     if (!hasSearch) {

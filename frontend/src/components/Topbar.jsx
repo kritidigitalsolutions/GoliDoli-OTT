@@ -310,7 +310,8 @@ export default function Topbar({ theme, toggleTheme, toggleSidebar, isCollapsed,
           </button>
           <div className="topbar-info">
             <h2 className="topbar-greeting">
-              Welcome back, <span className="topbar-name">{adminName}</span>
+              <span className="topbar-welcome-prefix">Welcome back, </span>
+              <span className="topbar-name">{adminName}</span>
             </h2>
             <p className="topbar-date">
               {new Date().toLocaleDateString("en-IN", {

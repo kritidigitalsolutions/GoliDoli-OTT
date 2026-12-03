@@ -317,11 +317,15 @@ body.light .feature-builder-box {
   display: flex;
   gap: 8px;
   align-items: center;
+  width: 100%;
+  min-width: 0;
 }
 
 .feature-input-group input {
   height: 40px !important;
   flex: 1;
+  min-width: 0;
+  width: 100%;
 }
 
 .feature-input-group .btn {
@@ -590,14 +594,15 @@ body.light .plans-view-btn.active {
 /* ---------- Plan Cards Grid ---------- */
 .plan-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 18px;
   margin-top: 6px;
 }
 
 @media (max-width: 640px) {
   .plan-cards-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 }
 
@@ -1014,11 +1019,109 @@ body.light .bulk-delete-btn:hover {
   max-width: 280px;
 }
 
+/* View Modal Grid */
+.plan-view-details-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.plans-page,
+.plans-page .content-box,
+.plans-page .kpi-card {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
 @media (max-width: 768px) {
   .plans-toolbar .search-field {
     max-width: 100%;
+    width: 100%;
   }
   .plans-toolbar-left {
     width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .plans-toolbar-right {
+    width: 100%;
+  }
+  .plans-filters-row {
+    overflow-x: visible;
+    padding: 4px 0 8px 0;
+  }
+  .plans-filters-row .segmented-switch {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    border-radius: 14px;
+    gap: 4px;
+  }
+  .plans-filters-row .segmented-switch-btn {
+    padding: 5px 10px !important;
+    font-size: 0.75rem !important;
+  }
+}
+
+@media (max-width: 540px) {
+  .plans-page .pg-title {
+    font-size: 1.25rem;
+    flex-wrap: wrap;
+  }
+  .plans-header-actions {
+    width: 100%;
+  }
+  .plans-header-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+  .plans-page .content-box {
+    padding: 14px;
+  }
+  .plans-sort-select {
+    width: 100%;
+  }
+  .plans-toolbar-right .plans-view-toggle {
+    flex: 1;
+    justify-content: center;
+  }
+  .plans-toolbar-right .plans-view-btn {
+    flex: 1;
+    justify-content: center;
+  }
+  .plans-toolbar-right .btn-ghost {
+    flex: 1;
+    justify-content: center;
+  }
+  .plan-tier-card {
+    padding: 16px;
+  }
+  .plan-card-footer,
+  .bulk-actions-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .plans-pagination-controls {
+    width: 100%;
+  }
+  .plan-modal-box {
+    max-width: calc(100vw - 20px) !important;
+    margin: 0 !important;
+  }
+  .plan-modal-scroll-body {
+    padding: 16px;
+  }
+  .plan-modal-footer {
+    padding: 12px 16px;
+    flex-wrap: wrap;
+  }
+  .plan-view-modal-body {
+    padding: 14px !important;
+  }
+  .plan-view-details-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .duration-preset-btn {
+    min-width: 76px;
+    padding: 0 8px;
   }
 }

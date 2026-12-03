@@ -886,3 +886,22 @@ body.light .dropdown-item:hover {
     display: none;
   }
 }
+
+@media (max-width: 480px) {
+  .topbar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .topbar-left {
+    gap: 8px;
+  }
+  .topbar-actions {
+    gap: 6px;
+  }
+  .topbar-welcome-prefix {
+    display: none;
+  }
+  .topbar-greeting {
+    font-size: 0.92rem;
+  }
+}

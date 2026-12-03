@@ -49,8 +49,12 @@ body.light .banner-header-badge {
   width: 100%;
 }
 
-.tbl-banners th,
-.tbl-banners td {
+.tbl-banners th {
+  white-space: nowrap;
+}
+
+.tbl-banners td:nth-child(3),
+.tbl-banners td:nth-child(3) > div {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

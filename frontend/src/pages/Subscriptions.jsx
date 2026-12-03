@@ -360,7 +360,7 @@ export default function SubscriptionPage() {
   };
 
   return (
-    <div className="page-section">
+    <div className="page-section sub-page">
       {/* Page Header */}
       <div className="pg-header">
         <div>
@@ -452,9 +452,9 @@ export default function SubscriptionPage() {
         {/* Toolbar Row */}
         <div className="search-row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 12, marginBottom: 4 }}>
           {/* Left Toolbar Items: Search, Status Segmented Switch, Date Filter */}
-          <div style={{ display: "flex", gap: 10, alignItems: "center", flex: 1, minWidth: "280px", flexWrap: "wrap" }}>
+          <div className="sub-toolbar-left" style={{ display: "flex", gap: 10, alignItems: "center", flex: 1, minWidth: 0, flexWrap: "wrap" }}>
             {/* Search Input */}
-            <div className="search-field" style={{ padding: "7px 12px", minWidth: "220px", flex: "1 1 220px" }}>
+            <div className="search-field" style={{ padding: "7px 12px", minWidth: 0, flex: "1 1 200px" }}>
               <Search size={15} style={{ color: "var(--text-muted)" }} />
               <input 
                 placeholder="Search subscriber, email, phone, plan or ID..." 
@@ -506,7 +506,7 @@ export default function SubscriptionPage() {
           </div>
 
           {/* Right Toolbar Items: Selected Count & Exports */}
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <div className="sub-toolbar-right" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             {selectedSubIds.size > 0 && (
               <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginRight: 4, fontWeight: 500 }}>
                 <strong style={{ color: "var(--primary)" }}>{selectedSubIds.size}</strong> selected
@@ -771,7 +771,7 @@ export default function SubscriptionPage() {
                 Showing <strong style={{ color: "var(--text)" }}>{paginatedSubs.length > 0 ? (currentPage - 1) * ITEMS_PER_PAGE + 1 : 0}</strong> to <strong style={{ color: "var(--text)" }}>{Math.min(currentPage * ITEMS_PER_PAGE, filteredSubs.length)}</strong> of <strong style={{ color: "var(--text)" }}>{filteredSubs.length}</strong> subscriptions
               </span>
 
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
                 <button
                   className="btn btn-ghost"
                   disabled={currentPage <= 1}

@@ -171,26 +171,14 @@ export default function Category() {
     setIsActive(true);
   };
 
-  const handleSave = async () => {
-    if (!name.trim()) return showAlert("Validation Error", "Category name is required.");
-    const numPriority = parseInt(priority, 10);
-    if (isNaN(numPriority) || numPriority < 1) {
-      return showAlert("Validation Error", "Priority must be a valid positive number (1 or greater).");
-    }
-
-    const duplicate = categories.find(
-      c => Number(c.priority) === numPriority && String(c._id) !== String(editId)
-    );
-    if (duplicate) {
-      return showAlert("Duplicate Priority", `Priority ${numPriority} is already assigned to "${duplicate.name}". Please choose a unique priority.`);
-    }
-
+  const executeSave = async (numPriority, useSwap = false) => {
     setSaving(true);
     try {
       const payload = {
         name: name.trim(),
         priority: numPriority,
-        isActive
+        isActive,
+        ...(useSwap ? { swap: true } : {})
       };
 
       if (isEditing) {
@@ -205,6 +193,33 @@ export default function Category() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSave = async () => {
+    if (!name.trim()) return showAlert("Validation Error", "Category name is required.");
+    const numPriority = parseInt(priority, 10);
+    if (isNaN(numPriority) || numPriority < 1) {
+      return showAlert("Validation Error", "Priority must be a valid positive number (1 or greater).");
+    }
+
+    const duplicate = categories.find(
+      c => Number(c.priority) === numPriority && String(c._id) !== String(editId)
+    );
+
+    if (!isEditing && duplicate) {
+      const maxPriority = categories.reduce((max, c) => Math.max(max, Number(c.priority) || 0), 0);
+      showConfirm({
+        title: "Priority Already Exists",
+        message: `Priority ${numPriority} is already assigned to "${duplicate.name}". Do you want to assign Priority ${numPriority} to "${name.trim()}" and move "${duplicate.name}" to Priority ${maxPriority + 1}?`,
+        type: "info",
+        confirmText: "Swap & Create",
+        cancelText: "Cancel",
+        onConfirm: () => executeSave(numPriority, true)
+      });
+      return;
+    }
+
+    await executeSave(numPriority, false);
   };
 
   const handleDelete = (id, catName) => {
@@ -238,18 +253,20 @@ export default function Category() {
 
     if (cat.priority === newPriority) return;
 
+    const prevCategories = [...categories];
     const duplicate = categories.find(
       c => String(c._id) !== String(id) && Number(c.priority) === newPriority
     );
-    if (duplicate) {
-      showAlert("Priority Conflict", `Priority ${newPriority} is already assigned to category "${duplicate.name}". Please choose a unique priority.`);
-      setCategories([...categories]);
-      return;
-    }
+    const maxPriority = categories.reduce((max, c) => Math.max(max, Number(c.priority) || 0), 0);
+    const swapTargetPriority = cat.priority && cat.priority >= 1 ? cat.priority : maxPriority + 1;
 
-    // Optimistically update priority locally to prevent table re-layout lag
+    // Optimistically update/swap priorities locally to prevent table re-layout lag
     setCategories(prev =>
-      prev.map(c => (c._id === id ? { ...c, priority: newPriority } : c))
+      prev.map(c => {
+        if (String(c._id) === String(id)) return { ...c, priority: newPriority };
+        if (duplicate && String(c._id) === String(duplicate._id)) return { ...c, priority: swapTargetPriority };
+        return c;
+      })
     );
 
     try {
@@ -261,9 +278,7 @@ export default function Category() {
       fetchCategories();
     } catch (err) {
       // Rollback on failure
-      setCategories(prev =>
-        prev.map(c => (c._id === id ? { ...c, priority: cat.priority } : c))
-      );
+      setCategories(prevCategories);
       showAlert("Error", err?.response?.data?.message || "Failed to update priority");
     }
   };
@@ -901,8 +916,8 @@ export default function Category() {
                     const conflict = categories.find(c => Number(c.priority) === num && String(c._id) !== String(editId));
                     if (conflict) {
                       return (
-                        <span style={{ fontSize: "11px", color: "#ef4444", fontWeight: 600, display: "flex", alignItems: "center", gap: "4px" }}>
-                          ⚠️ In use by: "{conflict.name}"
+                        <span style={{ fontSize: "11px", color: isEditing ? "#f59e0b" : "#ef4444", fontWeight: 600, display: "flex", alignItems: "center", gap: "4px" }}>
+                          {isEditing ? `🔄 Will swap with: "${conflict.name}"` : `⚠️ Already assigned to: "${conflict.name}"`}
                         </span>
                       );
                     }
@@ -924,14 +939,14 @@ export default function Category() {
                     borderColor: (() => {
                       const num = parseInt(priority, 10);
                       if (num && categories.some(c => Number(c.priority) === num && String(c._id) !== String(editId))) {
-                        return "#ef4444";
+                        return isEditing ? "#f59e0b" : "#ef4444";
                       }
                       return undefined;
                     })()
                   }}
                 />
                 <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
-                  Unique positive order number (1, 2, 3...). Controls display order on the platform.
+                  Positive order number (1, 2, 3...). Editing an existing category automatically swaps conflicting priorities.
                 </p>
               </div>
 

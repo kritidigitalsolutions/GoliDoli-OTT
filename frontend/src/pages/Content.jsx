@@ -89,7 +89,7 @@ export default function Content() {
     }
   };
 
-  const [contentType, setContentType] = useState("movies");
+  const [contentType, setContentType] = useState("all");
   const [adultFilter, setAdultFilter] = useState("all"); // "all" | "non-adult" | "adult"
   const location = useLocation();
 
@@ -1000,7 +1000,7 @@ export default function Content() {
           />
           <span className="switch-slider"></span>
         </label>
-        <span className={`status-label ${isPub ? (locked ? "coming-soon" : "published") : "draft"}`}>
+        <span className={`status-label ${isPub ? (locked ? "status-coming-soon" : "published") : "draft"}`}>
           {isPub ? (locked ? "Coming Soon" : "Published") : "Draft"}
         </span>
       </div>

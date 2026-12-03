@@ -5,7 +5,7 @@ const Category = require("../../models/category.model");
 // ========================================
 exports.createCategory = async (req, res) => {
   try {
-    const { name, priority, isActive } = req.body;
+    const { name, priority, isActive, swap } = req.body;
 
     if (!name) {
       return res.status(400).json({ success: false, message: "Category name is required" });
@@ -25,10 +25,15 @@ exports.createCategory = async (req, res) => {
     } else {
       const existingWithPriority = await Category.findOne({ priority: newPriority });
       if (existingWithPriority) {
-        return res.status(400).json({
-          success: false,
-          message: `Priority ${newPriority} is already assigned to category "${existingWithPriority.name}". Please choose a unique priority.`
-        });
+        if (swap === true || swap === "true") {
+          existingWithPriority.priority = maxPriority + 1;
+          await existingWithPriority.save();
+        } else {
+          return res.status(400).json({
+            success: false,
+            message: `Priority ${newPriority} is already assigned to category "${existingWithPriority.name}". Please choose a unique priority.`
+          });
+        }
       }
     }
 
@@ -125,10 +130,15 @@ exports.updateCategory = async (req, res) => {
           priority: newPriority
         });
         if (existingWithPriority) {
-          return res.status(400).json({
-            success: false,
-            message: `Priority ${newPriority} is already assigned to category "${existingWithPriority.name}". Please choose a unique priority.`
-          });
+          const oldPriority = category.priority;
+          if (oldPriority && oldPriority >= 1) {
+            existingWithPriority.priority = oldPriority;
+          } else {
+            const maxCat = await Category.findOne().sort({ priority: -1 });
+            const maxPriority = maxCat && maxCat.priority ? maxCat.priority : 0;
+            existingWithPriority.priority = maxPriority + 1;
+          }
+          await existingWithPriority.save();
         }
         category.priority = newPriority;
       }
