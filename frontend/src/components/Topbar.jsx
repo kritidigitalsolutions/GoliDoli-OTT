@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import {
   Search,
@@ -602,10 +603,13 @@ export default function Topbar({ theme, toggleTheme, toggleSidebar, isCollapsed,
       </header>
 
       {/* ================= PROFILE MODAL ================= */}
-      {showProfile && (
+      {showProfile && createPortal(
         <div
           className="profile-overlay"
           onClick={() => setShowProfile(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Admin Panel Profile"
         >
           <div
             className="profile-card"
@@ -614,6 +618,7 @@ export default function Topbar({ theme, toggleTheme, toggleSidebar, isCollapsed,
             <div className="profile-header">
               <h2>Admin Panel Profile</h2>
               <button
+                type="button"
                 className="profile-close-btn"
                 onClick={() => setShowProfile(false)}
                 aria-label="Close Profile"
@@ -635,7 +640,7 @@ export default function Topbar({ theme, toggleTheme, toggleSidebar, isCollapsed,
                 </div>
               </div>
 
-              <h3 className="profile-name">{adminData?.name || "System Admin"}</h3>
+              <h3 className="profile-name">{adminData?.name || adminName || "System Admin"}</h3>
               <div className="profile-role-pill">
                 {adminData?.role || "SUPER ADMIN"}
               </div>
@@ -673,8 +678,30 @@ export default function Topbar({ theme, toggleTheme, toggleSidebar, isCollapsed,
                 </div>
               </div>
             </div>
+
+            <div className="profile-footer">
+              <button
+                type="button"
+                className="profile-footer-logout"
+                onClick={() => {
+                  setShowProfile(false);
+                  handleLogout();
+                }}
+              >
+                <LogOut size={15} />
+                Logout
+              </button>
+              <button
+                type="button"
+                className="profile-footer-close"
+                onClick={() => setShowProfile(false)}
+              >
+                Close
+              </button>
+            </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
