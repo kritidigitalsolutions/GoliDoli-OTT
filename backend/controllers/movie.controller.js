@@ -1,5 +1,6 @@
 const Movie = require("../models/movie.model");
 const { getContentVisibilityFilter } = require("../utils/contentVisibility.helper");
+const { applyComingSoonLock } = require("../utils/comingSoonLock.helper");
 
 const getSearchFilter = (search) => {
   const term = String(search || "").trim();
@@ -36,7 +37,7 @@ const getAllMovies = async (req, res) => {
       total,
       page,
       pages: Math.ceil(total / limit),
-      movies,
+      movies: movies.map((movie) => applyComingSoonLock(movie)),
     });
 
   } catch (error) {
@@ -69,7 +70,7 @@ const getMovieBySlug = async (req, res) => {
 
     return res.json({
       success: true,
-      movie,
+      movie: applyComingSoonLock(movie),
     });
 
   } catch (error) {
@@ -102,7 +103,7 @@ const getMovieById = async (req, res) => {
 
     return res.json({
       success: true,
-      movie,
+      movie: applyComingSoonLock(movie),
     });
 
   } catch (error) {

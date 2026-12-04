@@ -316,7 +316,7 @@ export default function AddAudioStory() {
       });
 
       showToast("Audio Story published successfully! 🚀", "success");
-      navigate("/dashboard/audio-stories");
+      navigate("/dashboard/audio-content");
     } catch (err) {
       console.error("Publishing error:", err);
       showToast(err.response?.data?.message || "Error publishing audio story", "error");
@@ -334,7 +334,7 @@ export default function AddAudioStory() {
         <button
           type="button"
           className="audio-back-btn"
-          onClick={() => navigate("/dashboard/audio-stories")}
+          onClick={() => navigate("/dashboard/audio-content")}
           title="Back to library"
         >
           <ArrowLeft size={15} />
@@ -1193,15 +1193,8 @@ export default function AddAudioStory() {
           style={{ zIndex: 1000 }}
         >
           <div
-            className="user-profile-modal"
+            className="user-profile-modal audio-ep-modal"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: 480,
-              padding: 22,
-              display: "flex",
-              flexDirection: "column",
-              gap: 14,
-            }}
           >
             {/* Modal Header */}
             <div className="up-min-head" style={{ padding: 0, paddingBottom: 12, marginBottom: 4 }}>
@@ -1240,9 +1233,9 @@ export default function AddAudioStory() {
             </div>
 
             {/* Modal Body */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <div className="audio-ep-modal-body">
               {/* Title & Duration */}
-              <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 10 }}>
+              <div className="audio-ep-modal-grid2">
                 <div className="form-field-group">
                   <label className="field-label">
                     Episode Title <span className="required">*</span>
@@ -1310,7 +1303,7 @@ export default function AddAudioStory() {
                   style={{ display: "none" }}
                 />
 
-                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <div className="audio-ep-file-row">
                   <button
                     type="button"
                     className="btn btn-ghost"
@@ -1319,16 +1312,7 @@ export default function AddAudioStory() {
                   >
                     <Upload size={13} /> Select Audio File
                   </button>
-                  <span
-                    style={{
-                      fontSize: "0.76rem",
-                      color: "var(--text-muted)",
-                      maxWidth: "200px",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
+                  <span className="audio-ep-file-name">
                     {modalAudioFile
                       ? modalAudioFile.name
                       : epForm.audioUrl
@@ -1380,7 +1364,7 @@ export default function AddAudioStory() {
                   style={{ display: "none" }}
                 />
 
-                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <div className="audio-ep-file-row">
                   <button
                     type="button"
                     className="btn btn-ghost"
@@ -1389,16 +1373,7 @@ export default function AddAudioStory() {
                   >
                     <Upload size={13} /> Select Image File
                   </button>
-                  <span
-                    style={{
-                      fontSize: "0.76rem",
-                      color: "var(--text-muted)",
-                      maxWidth: "200px",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
+                  <span className="audio-ep-file-name">
                     {modalThumbFile
                       ? modalThumbFile.name
                       : epForm.thumbnailUrl
@@ -1422,16 +1397,7 @@ export default function AddAudioStory() {
             </div>
 
             {/* Modal Footer */}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: 10,
-                marginTop: 6,
-                paddingTop: 12,
-                borderTop: "1px solid var(--border)",
-              }}
-            >
+            <div className="audio-ep-modal-footer">
               <button
                 type="button"
                 className="btn btn-ghost"

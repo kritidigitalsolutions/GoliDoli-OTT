@@ -345,6 +345,20 @@ const updateMicrodrama =
         drama.isPopular = req.body.isPopular === "true" || req.body.isPopular === true;
       }
 
+      if (req.body.releaseDate !== undefined) {
+        drama.releaseDate =
+          req.body.releaseDate === "null" || req.body.releaseDate === null
+            ? ""
+            : String(req.body.releaseDate).trim();
+      }
+
+      if (req.body.isComingSoon !== undefined) {
+        drama.isComingSoon = req.body.isComingSoon === "true" || req.body.isComingSoon === true;
+        if (!drama.isComingSoon && req.body.releaseDate === undefined) {
+          drama.releaseDate = "";
+        }
+      }
+
       if (req.body.isPremium !== undefined) {
         drama.isPremium = req.body.isPremium === "true" || req.body.isPremium === true;
       }

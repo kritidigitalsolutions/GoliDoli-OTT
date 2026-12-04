@@ -222,7 +222,7 @@ export default function Dashboard() {
   const totalUsersCount = Array.isArray(users) ? users.length : (registrationStats.totalRegistration || 0);
 
   return (
-    <div className="page-section">
+    <div className="page-section dashboard-page">
       {/* ── Header ── */}
       <div className="pg-header">
         <div>
@@ -414,7 +414,7 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="chart-container">
-            <ResponsiveContainer width="100%" height={220}>
+            <ResponsiveContainer width="100%" height={220} minWidth={0}>
               <AreaChart data={GROWTH} margin={{ top: 10, right: 10, left: -24, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 <XAxis
@@ -423,7 +423,8 @@ export default function Dashboard() {
                   tick={{ fill: "var(--text-muted)", fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
-                  interval={0}
+                  interval={timeframe === "monthly" ? "preserveStartEnd" : 0}
+                  minTickGap={12}
                 />
                 <YAxis
                   allowDecimals={false}
@@ -460,7 +461,7 @@ export default function Dashboard() {
                 No content in library yet
               </div>
             ) : (
-              <ResponsiveContainer width="100%" height={220}>
+              <ResponsiveContainer width="100%" height={220} minWidth={0}>
                 <PieChart>
                   <Pie data={PIE} cx="50%" cy="45%"
                     innerRadius={48} outerRadius={72}

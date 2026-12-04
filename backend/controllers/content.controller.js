@@ -5,6 +5,11 @@ const Episode = require("../models/episode.model");
 const Microdrama = require("../models/microdrama.model");
 const MicrodramaEpisode = require("../models/microdramaEpisode.model");
 const { getContentVisibilityFilter } = require("../utils/contentVisibility.helper");
+const {
+  applyComingSoonLock,
+  isComingSoonLocked,
+  lockEpisodeItem,
+} = require("../utils/comingSoonLock.helper");
 
 const tokenMatchesType = (token, docType) => {
   const t = token.toLowerCase();
@@ -237,9 +242,11 @@ const getLandingContent = async (req, res) => {
         episodes: episodesBySeries[item._id.toString()] || [],
       })),
       ...formatMicrodramas(microdramas, episodesByMicrodrama),
-    ].sort((a, b) =>
-      (b.priority || 0) - (a.priority || 0) || new Date(b.createdAt) - new Date(a.createdAt)
-    );
+    ]
+      .map((item) => applyComingSoonLock(item))
+      .sort((a, b) =>
+        (b.priority || 0) - (a.priority || 0) || new Date(b.createdAt) - new Date(a.createdAt)
+      );
 
     return res.json({
       success: true,
@@ -317,6 +324,7 @@ const getHomeContent = async (req, res) => {
       episodes: episodesBySeries[item._id.toString()] || [],
     }));
     const content = [...formattedMovies, ...formattedSeries, ...formatMicrodramas(microdramas, episodesByMicrodrama)]
+      .map((item) => applyComingSoonLock(item))
       .sort((a, b) => (b.priority || 0) - (a.priority || 0) || new Date(b.createdAt) - new Date(a.createdAt));
 
     return res.json({
@@ -372,7 +380,9 @@ const searchContent = async (req, res) => {
       ...movies.map((movie) => ({ ...movie, type: "movie" })),
       ...series.map((item) => ({ ...item, type: "series", episodes: episodesBySeries[item._id.toString()] || [] })),
       ...formatMicrodramas(microdramas, episodesByMicrodrama),
-    ].sort((a, b) => (b.priority || 0) - (a.priority || 0) || new Date(b.createdAt) - new Date(a.createdAt));
+    ]
+      .map((item) => applyComingSoonLock(item))
+      .sort((a, b) => (b.priority || 0) - (a.priority || 0) || new Date(b.createdAt) - new Date(a.createdAt));
 
     return res.json({ success: true, results });
   } catch (error) {
@@ -389,26 +399,36 @@ const getContentById = async (req, res) => {
     }
 
     const movie = await Movie.findOne({ _id: contentId, isPublished: true }).lean();
-    if (movie) return res.json({ success: true, content: { ...movie, type: "movie" } });
+    if (movie) return res.json({ success: true, content: applyComingSoonLock({ ...movie, type: "movie" }) });
 
     const series = await Series.findOne({ _id: contentId, isPublished: true }).lean();
     if (series) {
       const episodes = await Episode.find({ seriesId: contentId }).sort({ seasonNumber: 1, episodeNumber: 1 }).lean();
-      return res.json({ success: true, content: { ...series, type: "series", episodes } });
+      return res.json({ success: true, content: applyComingSoonLock({ ...series, type: "series", episodes }) });
     }
 
     const microdrama = await Microdrama.findOne({ _id: contentId, isPublished: true }).lean();
     if (microdrama) {
       const episodes = await MicrodramaEpisode.find({ microdramaId: contentId }).sort({ episodeNumber: 1 }).lean();
-      return res.json({ success: true, content: { ...microdrama, type: "microdrama", episodes } });
+      return res.json({ success: true, content: applyComingSoonLock({ ...microdrama, type: "microdrama", episodes }) });
     }
 
     const episode = await Episode.findById(contentId).lean();
-    if (episode) return res.json({ success: true, content: { ...episode, type: "episode" } });
+    if (episode) {
+      const parentSeries = await Series.findById(episode.seriesId).select("isComingSoon releaseDate").lean();
+      const lockedEpisode = isComingSoonLocked(parentSeries)
+        ? lockEpisodeItem({ ...episode, type: "episode" })
+        : { ...episode, type: "episode", isLocked: Boolean(episode.isLocked) };
+      return res.json({ success: true, content: lockedEpisode });
+    }
 
     const microdramaEpisode = await MicrodramaEpisode.findById(contentId).lean();
     if (microdramaEpisode) {
-      return res.json({ success: true, content: { ...microdramaEpisode, type: "microdramaEpisode" } });
+      const parentMicrodrama = await Microdrama.findById(microdramaEpisode.microdramaId).select("isComingSoon releaseDate").lean();
+      const lockedEpisode = isComingSoonLocked(parentMicrodrama)
+        ? lockEpisodeItem({ ...microdramaEpisode, type: "microdramaEpisode" })
+        : { ...microdramaEpisode, type: "microdramaEpisode", isLocked: Boolean(microdramaEpisode.isLocked) };
+      return res.json({ success: true, content: lockedEpisode });
     }
 
     return res.status(404).json({ success: false, message: "Content not found" });

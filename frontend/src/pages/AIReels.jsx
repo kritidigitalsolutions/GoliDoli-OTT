@@ -32,6 +32,7 @@ import {
 } from "../features/services/aiReel.service";
 
 import "./Dashboard.css";
+import "./AIReels.css";
 
 export default function AIReels() {
   const navigate = useNavigate();
@@ -237,7 +238,7 @@ export default function AIReels() {
   };
 
   return (
-    <div className="page-section">
+    <div className="page-section ai-reels-page">
       {/* ── Page Header ── */}
       <div className="pg-header">
         <div>
@@ -249,7 +250,7 @@ export default function AIReels() {
             Manage vertical short reels, monitor performance metrics, and publish updates
           </p>
         </div>
-        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+        <div className="ai-reels-header-actions">
           <button
             className="btn btn-ghost"
             onClick={fetchReels}
@@ -341,25 +342,8 @@ export default function AIReels() {
       {/* ── Main Content Box ── */}
       <div className="content-box">
         {/* Toolbar: Search + Filter + Counter */}
-        <div
-          className="search-row"
-          style={{
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 12,
-            marginBottom: 4,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              gap: 10,
-              alignItems: "center",
-              flex: 1,
-              minWidth: "260px",
-              flexWrap: "wrap",
-            }}
-          >
+        <div className="search-row ai-reels-toolbar">
+          <div className="ai-reels-toolbar-left">
             {/* Search Input */}
             <div className="search-field" style={{ padding: "7px 12px" }}>
               <Search size={15} style={{ color: "var(--text-muted)" }} />
@@ -756,17 +740,7 @@ export default function AIReels() {
 
             {/* Symmetrical Pagination Controls */}
             {totalPages > 1 && (
-              <div
-                className="pagination-bar"
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  marginTop: "14px",
-                  paddingTop: "12px",
-                  borderTop: "1px solid var(--border)",
-                }}
-              >
+              <div className="pagination-bar ai-reels-pagination">
                 <span
                   className="pagination-info"
                   style={{
@@ -821,15 +795,8 @@ export default function AIReels() {
           style={{ zIndex: 1000 }}
         >
           <div
-            className="user-profile-modal"
+            className="user-profile-modal ai-reels-edit-modal"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: 520,
-              padding: 22,
-              maxHeight: "90vh",
-              display: "flex",
-              flexDirection: "column",
-            }}
           >
             {/* Modal Header */}
             <div className="up-min-head" style={{ padding: 0, paddingBottom: 14, marginBottom: 14 }}>
@@ -932,7 +899,7 @@ export default function AIReels() {
               </div>
 
               {/* Duration & Priority Grid */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <div className="ai-reels-modal-grid2">
                 <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                   <label style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-soft)" }}>
                     Duration (e.g. 0:15)
@@ -1230,16 +1197,7 @@ export default function AIReels() {
               )}
 
               {/* Modal Footer Actions */}
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: 10,
-                  marginTop: 4,
-                  paddingTop: 14,
-                  borderTop: "1px solid var(--border)",
-                }}
-              >
+              <div className="ai-reels-modal-footer">
                 <button
                   type="button"
                   className="btn btn-ghost"

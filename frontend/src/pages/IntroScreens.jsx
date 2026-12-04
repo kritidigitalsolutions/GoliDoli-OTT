@@ -292,7 +292,7 @@ export default function IntroScreensPage() {
   const maxOrder = introScreens.length > 0 ? Math.max(...introScreens.map(s => s.order || 0)) : 0;
 
   return (
-    <div className="page-section">
+    <div className="page-section intro-page">
       {/* Page Header */}
       <div className="pg-header">
         <div>
@@ -302,7 +302,7 @@ export default function IntroScreensPage() {
           </h1>
           <p className="pg-sub">Manage mobile onboarding screen banners, title messaging, and sequence order</p>
         </div>
-        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+        <div className="intro-header-actions">
           <button 
             className="btn btn-ghost" 
             onClick={fetchIntroScreens} 
@@ -369,11 +369,11 @@ export default function IntroScreensPage() {
       {/* Main Content Box & Toolbar */}
       <div className="content-box">
         {/* Toolbar Row */}
-        <div className="search-row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 12, marginBottom: 4 }}>
-          <div style={{ display: "flex", gap: 10, alignItems: "center", flex: 1, minWidth: "260px", flexWrap: "wrap" }}>
+        <div className="search-row intro-toolbar">
+          <div className="intro-toolbar-left">
             {/* Search Input */}
             <div className="search-field" style={{ padding: "7px 12px" }}>
-              <Search size={15} style={{ color: "var(--text-muted)" }} />
+              <Search size={15} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
               <input
                 placeholder="Search intro screens by title or URL..."
                 value={searchQuery}
@@ -673,17 +673,16 @@ export default function IntroScreensPage() {
         {showModal && (
           <div className="modal-overlay" onClick={handleCloseModal}>
             <motion.div
-              className="modal-box"
+              className="modal-box intro-form-modal"
               onClick={(e) => e.stopPropagation()}
-              style={{ maxWidth: "480px", padding: 0, overflow: "hidden" }}
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               transition={{ type: "spring", stiffness: 450, damping: 30 }}
             >
               {/* Header with Icon Avatar */}
-              <div className="modal-head" style={{ padding: "18px 22px", borderBottom: "1px solid var(--border)" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <div className="modal-head intro-modal-head">
+                <div className="intro-modal-head-info">
                   <div style={{
                     width: 38, height: 38, borderRadius: "10px",
                     background: "rgba(255, 209, 26, 0.12)", color: "var(--primary)",
@@ -693,7 +692,7 @@ export default function IntroScreensPage() {
                   }}>
                     <Smartphone size={20} />
                   </div>
-                  <div>
+                  <div style={{ minWidth: 0 }}>
                     <h3 style={{ margin: 0, fontSize: "1.02rem", fontWeight: 700, color: "var(--text)", letterSpacing: "-0.2px" }}>
                       {editId ? "Edit Intro Screen" : "Add New Intro Screen"}
                     </h3>
@@ -702,11 +701,11 @@ export default function IntroScreensPage() {
                     </p>
                   </div>
                 </div>
-                <button className="modal-close" onClick={handleCloseModal}><X size={18} /></button>
+                <button className="modal-close" style={{ flexShrink: 0 }} onClick={handleCloseModal}><X size={18} /></button>
               </div>
 
               <form onSubmit={handleSubmit}>
-                <div className="modal-body" style={{ padding: "20px 22px" }}>
+                <div className="modal-body intro-modal-body">
                   {/* Title Input */}
                   <div className="form-group" style={{ marginBottom: "16px" }}>
                     <label className="form-label" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px" }}>
@@ -727,7 +726,7 @@ export default function IntroScreensPage() {
 
                   {/* Banner Image with Upload / URL toggle */}
                   <div className="form-group" style={{ marginBottom: "16px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
+                    <div className="intro-label-row">
                       <label className="form-label" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px", margin: 0 }}>
                         Banner Image <span style={{ color: "var(--primary)" }}>*</span>
                       </label>
@@ -902,7 +901,7 @@ export default function IntroScreensPage() {
 
                   {/* Display Order Input */}
                   <div className="form-group" style={{ marginBottom: "6px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
+                    <div className="intro-label-row" style={{ marginBottom: "4px" }}>
                       <label className="form-label" style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.5px", margin: 0 }}>
                         Sequence Step Order
                       </label>
@@ -952,7 +951,7 @@ export default function IntroScreensPage() {
                   </div>
                 </div>
 
-                <div className="modal-foot" style={{ padding: "16px 22px", borderTop: "1px solid var(--border)" }}>
+                <div className="modal-foot intro-modal-foot">
                   <button type="button" className="btn btn-ghost" onClick={handleCloseModal} style={{ padding: "8px 18px", fontSize: "0.84rem" }}>
                     Cancel
                   </button>
@@ -1064,7 +1063,7 @@ export default function IntroScreensPage() {
       {/* Confirmation & Alert Dialog */}
       {dialog.isOpen && (
         <div className="modal-overlay" onClick={() => setDialog(prev => ({ ...prev, isOpen: false }))}>
-          <div className="modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "400px", padding: "24px" }}>
+          <div className="modal-box intro-dialog-modal" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
               <div style={{
                 width: 40, height: 40, borderRadius: "50%",
@@ -1082,7 +1081,7 @@ export default function IntroScreensPage() {
             <p style={{ margin: "0 0 20px 0", fontSize: "0.85rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
               {dialog.message}
             </p>
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+            <div className="intro-dialog-actions">
               {dialog.showCancel && (
                 <button className="btn btn-ghost" onClick={() => setDialog(prev => ({ ...prev, isOpen: false }))}>
                   {dialog.cancelText || "Cancel"}

@@ -1460,3 +1460,199 @@ body.light .validation-alert-box {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* ----------------------------------
+   11. Mobile Responsive Overrides
+   ---------------------------------- */
+.add-content-page,
+.add-content-page .form-card,
+.add-content-page .review-main-grid,
+.add-content-page .review-poster-col,
+.add-content-page .review-details-col,
+.add-content-page .wizard-footer-container {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.studio-upload-head-row,
+.studio-upload-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.studio-submit-btn {
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 32px;
+  border-radius: 12px;
+  background: var(--primary);
+  color: #0b0f19;
+  font-weight: 800;
+  border: none;
+}
+
+@media (max-width: 768px) {
+  .add-content-page .pg-header {
+    gap: 12px;
+  }
+
+  .add-content-page .pg-title {
+    font-size: 1.25rem !important;
+  }
+
+  .add-content-page .segmented-switch {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: wrap;
+    border-radius: 14px;
+  }
+
+  .add-content-page .segmented-switch-btn {
+    flex: 1 1 auto;
+    padding: 6px 12px !important;
+    font-size: 0.78rem;
+  }
+
+  .add-content-page .review-poster-card {
+    max-width: 220px;
+    margin: 0 auto;
+  }
+
+  .add-content-page .review-quick-flags {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .add-content-page {
+    gap: 16px;
+    padding-bottom: 32px;
+  }
+
+  .add-content-page .form-card {
+    padding: 16px 14px;
+    gap: 16px;
+  }
+
+  .add-content-page .card-header-styled {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+
+  .add-content-page .card-header-styled .btn-secondary-styled {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .add-content-page .stepper-bar-container {
+    padding: 10px 12px;
+    gap: 6px;
+    overflow-x: visible;
+  }
+
+  .add-content-page .stepper-item {
+    gap: 0;
+    justify-content: center;
+  }
+
+  .add-content-page .stepper-circle {
+    width: 28px;
+    height: 28px;
+    font-size: 0.78rem;
+  }
+
+  .add-content-page .stepper-connector {
+    margin-left: 6px;
+  }
+
+  .add-content-page .wizard-footer-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .add-content-page .wizard-step-counter {
+    order: -1;
+    width: 100%;
+    text-align: center;
+    font-size: 0.8rem;
+  }
+
+  .add-content-page .btn-wizard-back,
+  .add-content-page .btn-wizard-next,
+  .add-content-page .studio-submit-btn {
+    flex: 1 1 120px;
+    justify-content: center;
+    padding: 10px 14px !important;
+    height: auto !important;
+    min-height: 42px;
+    font-size: 0.84rem !important;
+  }
+}
+
+@media (max-width: 540px) {
+  .add-content-page .segmented-switch {
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .add-content-page .segmented-switch-btn {
+    padding: 6px 8px !important;
+    font-size: 0.74rem;
+    white-space: normal;
+    line-height: 1.2;
+  }
+
+  .add-content-page .category-selection-section {
+    padding: 12px 14px;
+  }
+
+  .add-content-page .category-header-row,
+  .add-content-page .uploader-header-row,
+  .add-content-page .review-title-header,
+  .add-content-page .checklist-item {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .add-content-page .upload-empty-state.horizontal,
+  .add-content-page .upload-video-selected-card {
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .add-content-page .cast-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .add-content-page .ep-row-card {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .add-content-page .ep-row-left {
+    flex: 1 1 100%;
+  }
+
+  .add-content-page .ep-badges-container {
+    flex: 1 1 auto;
+  }
+
+  .add-content-page .upload-progress-card {
+    padding: 16px 14px !important;
+  }
+
+  .add-content-page .studio-success-card {
+    padding: 28px 16px !important;
+  }
+}
+

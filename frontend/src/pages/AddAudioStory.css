@@ -768,3 +768,239 @@ body.light .audio-upload-progress {
   border-radius: 4px;
   transition: width 0.3s ease;
 }
+
+/* ---------- Scoped Episode Modal Classes ---------- */
+.audio-ep-modal {
+  max-width: 480px;
+  width: 100%;
+  padding: 22px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.audio-ep-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.audio-ep-modal-grid2 {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 10px;
+}
+
+.audio-ep-file-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.audio-ep-file-name {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  max-width: 200px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.audio-ep-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Mobile & Tablet Responsive Layout ---------- */
+.add-audio-page,
+.add-audio-page * {
+  box-sizing: border-box;
+}
+
+.add-audio-page {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.add-audio-page .audio-column,
+.add-audio-page .audio-card {
+  min-width: 0;
+}
+
+.add-audio-page .readiness-card {
+  gap: 10px;
+  min-width: 0;
+}
+
+.add-audio-page .readiness-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.add-audio-page .readiness-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.add-audio-page .readiness-badge {
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .add-audio-page .audio-header-top {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .add-audio-page .audio-header-actions {
+    flex-wrap: wrap;
+  }
+
+  .add-audio-page .audio-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .add-audio-page .card-head {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .add-audio-page .form-label-row {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+
+  .add-audio-page .dropzone-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Keep preview overlay usable on touch screens where hover isn't persistent */
+  .add-audio-page .media-preview-overlay {
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.35);
+  }
+
+  .add-audio-page .audio-ep-modal {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+    padding: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .add-audio-page .audio-header-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .add-audio-page .audio-back-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .add-audio-page .audio-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .add-audio-page .audio-header-actions .btn {
+    flex: 1 1 120px;
+    justify-content: center;
+    padding: 9px 12px !important;
+  }
+
+  .add-audio-page .audio-card {
+    padding: 14px 12px;
+  }
+
+  .add-audio-page .card-head .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .add-audio-page .dropzone-box {
+    padding: 12px;
+  }
+
+  .add-audio-page .dropzone-content-area {
+    padding: 18px 12px;
+  }
+
+  .add-audio-page .ep-badges-row {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  .add-audio-page .audio-ep-row {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .add-audio-page .ep-left {
+    flex: 1 1 200px;
+  }
+
+  .add-audio-page .ep-actions-row {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .add-audio-page .audio-readiness-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .add-audio-page .audio-ep-modal-grid2 {
+    grid-template-columns: 1fr;
+  }
+
+  .add-audio-page .audio-ep-file-name {
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .add-audio-page .audio-ep-modal-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .add-audio-page .audio-ep-modal-footer .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .add-audio-page .confirm-modal-box {
+    max-width: calc(100vw - 24px);
+    width: 100%;
+    padding: 20px 16px;
+  }
+
+  .add-audio-page .confirm-actions {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  .add-audio-page .confirm-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+}

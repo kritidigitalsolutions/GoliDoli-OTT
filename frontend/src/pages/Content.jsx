@@ -16,7 +16,7 @@ import {
 const Pagination = ({ currentPage, totalPages, totalItems, onPageChange }) => {
   if (totalPages <= 1) return null;
   return (
-    <div className="pagination" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 15, marginTop: 25, padding: "10px 0" }}>
+    <div className="pagination cm-pagination">
       <button
         className="btn btn-ghost"
         disabled={currentPage === 1}
@@ -281,8 +281,8 @@ export default function Content() {
 
   /* ===================== LOCK LOGIC ===================== */
   const isLocked = (item) => {
-    // if (!item.isComingSoon) return false;
-    if (!item.releaseDate) return false;
+    if (!item?.isComingSoon) return false;
+    if (!item.releaseDate) return true;
     return new Date(item.releaseDate) > new Date();
   };
 
@@ -667,11 +667,14 @@ export default function Content() {
           return;
         }
 
-        if (
-          k === "releaseDate" &&
-          (value === "" || value === "null" || Number.isNaN(Date.parse(value)))
-        ) {
-          return;
+        if (k === "releaseDate") {
+          if (!editData.isComingSoon || value === "" || value === "null") {
+            formData.append(k, "");
+            return;
+          }
+          if (Number.isNaN(Date.parse(value))) {
+            return;
+          }
         }
 
         formData.append(k, value);
@@ -1013,7 +1016,7 @@ export default function Content() {
 
   /* ===================== RENDER ===================== */
   return (
-    <div className="page-section">
+    <div className="page-section content-mgmt-page">
       {/* Page Header */}
       <div className="pg-header">
         <div>
@@ -1023,10 +1026,10 @@ export default function Content() {
           </h1>
           <p className="pg-sub">View, filter, and manage platform movies, series, and microdramas</p>
         </div>
-        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <div className="cm-header-actions">
           <button
             className="btn btn-primary"
-            onClick={() => navigate("/add-content")}
+            onClick={() => navigate("/dashboard/add-content")}
             style={{ padding: "7px 14px", fontSize: "0.82rem" }}
           >
             <Plus size={15} /> Add Content
@@ -1104,7 +1107,7 @@ export default function Content() {
       {/* Main Content Box & Toolbar */}
       <div className="content-box">
         {/* Toolbar Row */}
-        <div className="search-row" style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12, marginBottom: 12, alignItems: "center" }}>
+        <div className="search-row cm-toolbar">
           {/* Category Segmented Switch */}
           <div className="segmented-switch">
             {[
@@ -1141,7 +1144,7 @@ export default function Content() {
           </div>
 
           {/* Search Input */}
-          <div style={{ marginLeft: "auto", display: "flex", gap: 10, alignItems: "center" }}>
+          <div className="cm-search-wrap">
             <SearchBar
               placeholder={`Search ${contentType}...`}
               onSearchChange={(q) => {
@@ -1156,7 +1159,7 @@ export default function Content() {
         </div>
 
         {/* Rating / Audience Filter Chips */}
-        <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 16, flexWrap: "wrap" }}>
+        <div className="cm-filter-bar">
           <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 600 }}>Rating Filter:</span>
           {[
             { key: "all", label: "All" },
@@ -1176,7 +1179,7 @@ export default function Content() {
             );
           })}
           {adultFilter === "adult" && (
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: 10 }}>
+            <div className="cm-adult-toggle">
               <label className="switch-container" title="Hide All 18+ Content">
                 <input
                   type="checkbox"
@@ -1206,7 +1209,7 @@ export default function Content() {
         {/* ========== ALL CONTENT TABLE ========== */}
         {contentType === "all" && (
           <div className="table-section">
-            <div className="section-head" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
+            <div className="section-head cm-section-head">
               <h3 style={{ margin: 0 }}><Layers size={20} /> All Content Library</h3>
               <span style={{ fontSize: "0.85rem", color: "var(--text-muted)", fontWeight: 600 }}>{totalItems} Total Items</span>
             </div>
@@ -1247,7 +1250,7 @@ export default function Content() {
                               {isLocked(item) && (
                                 <div className="media-lock-date">
                                   <Calendar size={11} style={{ marginRight: 3, verticalAlign: "middle" }} />
-                                  {new Date(item.releaseDate).toLocaleDateString()}
+                                  {item.releaseDate ? new Date(item.releaseDate).toLocaleDateString() : "TBA"}
                                 </div>
                               )}
                             </div>
@@ -1328,7 +1331,7 @@ export default function Content() {
                               {isLocked(movie) && (
                                 <div className="media-lock-date">
                                   <Calendar size={11} style={{ marginRight: 3, verticalAlign: "middle" }} />
-                                  {new Date(movie.releaseDate).toLocaleDateString()}
+                                  {movie.releaseDate ? new Date(movie.releaseDate).toLocaleDateString() : "TBA"}
                                 </div>
                               )}
                             </div>
@@ -1411,7 +1414,7 @@ export default function Content() {
                               {isLocked(series) && (
                                 <div className="media-lock-date">
                                   <Calendar size={11} style={{ marginRight: 3, verticalAlign: "middle" }} />
-                                  {new Date(series.releaseDate).toLocaleDateString()}
+                                  {series.releaseDate ? new Date(series.releaseDate).toLocaleDateString() : "TBA"}
                                 </div>
                               )}
                             </div>
@@ -1558,7 +1561,7 @@ export default function Content() {
                   <label className="form-label">Description</label>
                   <textarea className="form-input" rows="2" value={newEpisode.description} onChange={e => setNewEpisode(p => ({ ...p, description: e.target.value }))} placeholder="Brief description..." />
                 </div>
-                <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
+                <div style={{ display: "flex", gap: 10, marginTop: 8, flexWrap: "wrap" }}>
                   <button className="btn btn-primary" onClick={() => handleAddEpisode("new-season")} disabled={addingEpisode}>
                     {addingEpisode ? "Adding..." : <><Plus size={14} /> Add Season &amp; Episode</>}
                   </button>
@@ -1659,7 +1662,7 @@ export default function Content() {
                       <label className="form-label">Description</label>
                       <textarea className="form-input" rows="2" value={newEpisode.description} onChange={e => setNewEpisode(p => ({ ...p, description: e.target.value }))} />
                     </div>
-                    <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
+                    <div style={{ display: "flex", gap: 10, marginTop: 8, flexWrap: "wrap" }}>
                       <button className="btn btn-primary" onClick={() => handleAddEpisode(seasonNum)} disabled={addingEpisode}>
                         {addingEpisode ? "Adding..." : <><Plus size={14} /> Add Episode</>}
                       </button>
@@ -1908,7 +1911,14 @@ export default function Content() {
                     </div>
                     <div className="form-row">
                       <label className="form-label">Coming Soon</label>
-                      <select className="form-input" value={editData.isComingSoon ? "yes" : "no"} onChange={e => setEditData(s => ({ ...s, isComingSoon: e.target.value === "yes" }))}>
+                      <select
+                        className="form-input"
+                        value={editData.isComingSoon ? "yes" : "no"}
+                        onChange={e => {
+                          const val = e.target.value === "yes";
+                          setEditData(s => ({ ...s, isComingSoon: val, releaseDate: val ? s.releaseDate : "" }));
+                        }}
+                      >
                         <option value="no">No</option>
                         <option value="yes">Yes</option>
                       </select>
@@ -2471,7 +2481,11 @@ export default function Content() {
                     <Calendar size={18} />
                     <div>
                       <strong>Scheduled Release</strong>
-                      <p>Available from {new Date(selectedItem.releaseDate).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p>
+                      <p>
+                        {selectedItem.releaseDate
+                          ? `Available from ${new Date(selectedItem.releaseDate).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}`
+                          : "Release date will be announced soon"}
+                      </p>
                     </div>
                   </div>
                 )}
@@ -2554,7 +2568,7 @@ export default function Content() {
               </div>
 
               {/* Drawer Footer */}
-              <div className="side-drawer-foot">
+              <div className="side-drawer-foot cm-drawer-foot">
                 <button
                   className="btn btn-primary"
                   onClick={() => openEdit(selectedItem)}

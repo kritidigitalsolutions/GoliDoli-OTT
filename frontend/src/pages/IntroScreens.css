@@ -531,3 +531,217 @@ body.light .intro-modal-preview-tag {
   border-radius: 4px;
   margin: 0 auto;
 }
+
+/* ----------------------------------------------------
+   Mobile Responsive Styles (Page & Modals)
+   ---------------------------------------------------- */
+.intro-page,
+.intro-page .kpi-card,
+.intro-page .content-box,
+.intro-page .intro-card {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.intro-header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.intro-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.intro-toolbar-left {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex: 1 1 260px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.intro-page .tbl-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Add / Edit Modal classes */
+.intro-form-modal {
+  max-width: 480px !important;
+  padding: 0 !important;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.intro-modal-head {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  gap: 10px;
+}
+
+.intro-modal-head-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.intro-modal-body {
+  padding: 20px 22px;
+}
+
+.intro-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+
+.intro-modal-foot {
+  padding: 16px 22px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.intro-dialog-modal {
+  max-width: 400px !important;
+  padding: 24px !important;
+  box-sizing: border-box;
+}
+
+.intro-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .intro-page .pg-title {
+    font-size: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .intro-toolbar-left {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .intro-page .search-field {
+    width: 100%;
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .intro-page .segmented-switch {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: wrap;
+    border-radius: 14px;
+  }
+
+  .intro-page .segmented-switch-btn {
+    flex: 1 1 auto;
+    padding: 6px 12px !important;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .intro-page .modal-overlay {
+    padding: 12px !important;
+  }
+
+  .intro-form-modal,
+  .intro-dialog-modal {
+    width: 100% !important;
+    max-width: calc(100vw - 24px) !important;
+    margin: 0 !important;
+    max-height: calc(100vh - 24px) !important;
+  }
+
+  .intro-modal-head {
+    padding: 14px 16px !important;
+    align-items: flex-start !important;
+  }
+
+  .intro-modal-head-info {
+    gap: 10px;
+  }
+
+  .intro-modal-body {
+    padding: 16px !important;
+  }
+
+  .intro-modal-foot {
+    padding: 12px 16px !important;
+    justify-content: stretch !important;
+  }
+
+  .intro-modal-foot .btn {
+    flex: 1 1 120px;
+    justify-content: center;
+    padding: 8px 12px !important;
+    font-size: 0.82rem !important;
+  }
+
+  .intro-dialog-modal {
+    padding: 18px !important;
+  }
+
+  .intro-dialog-actions .btn {
+    flex: 1 1 110px;
+    justify-content: center;
+  }
+
+  .intro-phone-mockup {
+    width: min(270px, calc(100vw - 44px));
+    height: min(490px, calc(100vh - 56px));
+    border-radius: 30px;
+    border-width: 5px;
+  }
+
+  .intro-phone-close {
+    top: -10px;
+    right: -8px;
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (max-width: 540px) {
+  .intro-page .content-box {
+    padding: 14px 12px;
+  }
+
+  .intro-header-actions {
+    width: 100%;
+  }
+
+  .intro-header-actions .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .intro-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

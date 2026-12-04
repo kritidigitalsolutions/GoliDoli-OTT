@@ -2845,6 +2845,101 @@ body.light .confirm-btn-cancel:hover {
   background: #e2e8f0;
 }
 
+/* ----------------------------------------------------
+   Dashboard Overview Mobile Responsive Overrides
+   ---------------------------------------------------- */
+.dashboard-page,
+.dashboard-page .kpi-grid,
+.dashboard-page .dual-grid,
+.dashboard-page .charts-row,
+.dashboard-page .kpi-card,
+.dashboard-page .content-box,
+.dashboard-page .stat-subgrid,
+.dashboard-page .sub-card,
+.dashboard-page .chart-container {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dashboard-page .kpi-value,
+.dashboard-page .sub-val {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-page .tbl-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+  .dashboard-page .pg-title {
+    font-size: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .dashboard-page .content-box {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 540px) {
+  .dashboard-page {
+    gap: 12px;
+  }
+
+  .dashboard-page .pg-header {
+    gap: 10px;
+  }
+
+  .dashboard-page .pg-title {
+    font-size: 1.18rem;
+  }
+
+  .dashboard-page .pg-header .btn-ghost {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .dashboard-page .content-box {
+    padding: 14px 12px;
+    gap: 12px;
+  }
+
+  .dashboard-page .kpi-card {
+    padding: 12px 14px;
+  }
+
+  .dashboard-page .box-header-between {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .dashboard-page .timeframe-toggle-group {
+    width: 100%;
+    max-width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .dashboard-page .timeframe-btn {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 5px 8px !important;
+    font-size: 0.72rem;
+  }
+
+  .dashboard-page .tbl th,
+  .dashboard-page .tbl td {
+    padding: 10px 10px;
+  }
+}
+
+
 
 
 

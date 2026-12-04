@@ -3,6 +3,7 @@ const AudioEpisode = require("../models/audioEpisode.model");
 const AudioCategory = require("../models/audioCategory.model");
 const Subscription = require("../models/subscription.model");
 const { expireSubscriptionIfNeeded } = require("../utils/subscription.helper");
+const { isComingSoonLocked } = require("../utils/comingSoonLock.helper");
 
 /**
  * Helper to check if a user has an active, valid subscription
@@ -78,7 +79,7 @@ const getStories = async (query = {}, userId = null) => {
   const isSubscribed = await checkUserSubscription(userId);
   return stories.map((story) => ({
     ...story,
-    isLocked: story.isPremium && !isSubscribed,
+    isLocked: isComingSoonLocked(story) || (story.isPremium && !isSubscribed),
   }));
 };
 
@@ -90,7 +91,8 @@ const getStoryById = async (id, userId = null) => {
   if (!story) return null;
 
   const isSubscribed = await checkUserSubscription(userId);
-  story.isLocked = story.isPremium && !isSubscribed;
+  const comingLocked = isComingSoonLocked(story);
+  story.isLocked = comingLocked || (story.isPremium && !isSubscribed);
 
   // Fetch all published episodes for this story
   const episodes = await AudioEpisode.find({
@@ -101,9 +103,9 @@ const getStoryById = async (id, userId = null) => {
     .lean();
 
   // Map locking status to episodes.
-  // An episode is locked if: (Story is premium OR Episode is premium) AND User is not subscribed
+  // An episode is locked if: Story is Coming Soon OR (Story is premium OR Episode is premium) AND User is not subscribed
   story.episodes = episodes.map((ep) => {
-    const isEpisodeLocked = (story.isPremium || ep.isPremium) && !isSubscribed;
+    const isEpisodeLocked = comingLocked || ((story.isPremium || ep.isPremium) && !isSubscribed);
     // Strip audioUrl from list results if locked, protecting raw file URLs
     const resultEp = { ...ep, isLocked: isEpisodeLocked };
     if (isEpisodeLocked) {
@@ -189,7 +191,7 @@ const getHomeFeed = async (userId = null) => {
 
       const mappedStories = stories.map((story) => ({
         ...story,
-        isLocked: story.isPremium && !isSubscribed,
+        isLocked: isComingSoonLocked(story) || (story.isPremium && !isSubscribed),
       }));
 
       return {

@@ -1,6 +1,11 @@
 const Series = require("../models/series.model");
 const Episode = require("../models/episode.model");
 const { getContentVisibilityFilter } = require("../utils/contentVisibility.helper");
+const {
+  applyComingSoonLock,
+  isComingSoonLocked,
+  lockEpisodeItem,
+} = require("../utils/comingSoonLock.helper");
 
 const getSearchFilter = (search) => {
   const term = String(search || "").trim();
@@ -43,7 +48,7 @@ const getAllSeries = async (req, res) => {
         season.episodes.push(ep);
       });
 
-      const seriesObj = { ...s, seasons };
+      const seriesObj = applyComingSoonLock({ ...s, seasons });
       return seriesObj;
 
     });
@@ -94,7 +99,7 @@ const getSeriesBySlug = async (req, res) => {
 
     return res.json({
       success: true,
-      series: { ...seriesObj, seasons }
+      series: applyComingSoonLock({ ...seriesObj, seasons })
     });
 
 
@@ -138,7 +143,7 @@ const getSeriesById = async (req, res) => {
 
     return res.json({
       success: true,
-      series: { ...seriesObj, seasons }
+      series: applyComingSoonLock({ ...seriesObj, seasons })
     });
 
 
@@ -158,12 +163,20 @@ const getSeriesById = async (req, res) => {
 // ========================================
 const getEpisodesBySeries = async (req, res) => {
   try {
-    const episodes = await Episode.find({ seriesId: req.params.seriesId })
-      .sort({ seasonNumber: 1, episodeNumber: 1 });
+    const [parentSeries, episodes] = await Promise.all([
+      Series.findById(req.params.seriesId).select("isComingSoon releaseDate").lean(),
+      Episode.find({ seriesId: req.params.seriesId })
+        .sort({ seasonNumber: 1, episodeNumber: 1 })
+        .lean(),
+    ]);
+
+    const seriesLocked = isComingSoonLocked(parentSeries);
 
     return res.json({
       success: true,
-      episodes,
+      episodes: seriesLocked
+        ? episodes.map(lockEpisodeItem)
+        : episodes.map((ep) => ({ ...ep, isLocked: Boolean(ep.isLocked) })),
     });
   } catch (error) {
     return res.status(500).json({

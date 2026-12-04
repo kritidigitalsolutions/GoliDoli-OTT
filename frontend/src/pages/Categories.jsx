@@ -626,7 +626,7 @@ export default function Category() {
   };
 
   return (
-    <div className="page-section">
+    <div className="page-section categories-page">
       <HideArrowsStyle />
 
       {/* Page Header */}
@@ -638,7 +638,7 @@ export default function Category() {
           </h1>
           <p className="pg-sub">Organize content categories and curate homepage showcase rows</p>
         </div>
-        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+        <div className="cat-header-actions">
           <button 
             className="btn btn-ghost" 
             onClick={fetchCategories} 
@@ -703,8 +703,8 @@ export default function Category() {
       {/* Main Content Box & Toolbar */}
       <div className="content-box">
         {/* Toolbar Row */}
-        <div className="search-row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 12, marginBottom: 4 }}>
-          <div style={{ display: "flex", gap: 10, alignItems: "center", flex: 1, minWidth: "260px", flexWrap: "wrap" }}>
+        <div className="search-row cat-toolbar">
+          <div className="cat-toolbar-left">
             {/* Search Field */}
             <div className="search-field" style={{ padding: "7px 12px" }}>
               <Search size={15} style={{ color: "var(--text-muted)" }} />
@@ -749,16 +749,16 @@ export default function Category() {
 
         {/* Categories Table */}
         <div className="tbl-wrap">
-          <table className="tbl tbl-categories" style={{ tableLayout: "fixed", minWidth: "760px" }}>
+          <table className="tbl tbl-categories">
             <thead>
               <tr>
-                <th style={{ width: '45px' }}>#</th>
-                <th style={{ width: '220px' }}>CATEGORY</th>
-                <th style={{ width: '160px' }}>SLUG</th>
-                <th style={{ width: '95px', textAlign: 'center' }}>PRIORITY</th>
-                <th style={{ width: '110px', textAlign: 'center' }}>STATUS</th>
-                <th style={{ width: '125px' }}>CREATED</th>
-                <th style={{ width: '150px', textAlign: 'center' }}>ACTIONS</th>
+                <th className="col-cat-idx">#</th>
+                <th className="col-cat-name">CATEGORY</th>
+                <th className="col-cat-slug">SLUG</th>
+                <th className="col-cat-priority">PRIORITY</th>
+                <th className="col-cat-status">STATUS</th>
+                <th className="col-cat-created">CREATED</th>
+                <th className="col-cat-actions">ACTIONS</th>
               </tr>
             </thead>
             <tbody>

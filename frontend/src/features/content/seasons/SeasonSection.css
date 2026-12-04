@@ -373,8 +373,35 @@ body.light .episode-modal-footer .btn.btn-ghost {
   color: #334155;
 }
 
+/* ── Season Card Header ── */
+.season-header-responsive {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.season-header-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.season-header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 /* ── Responsive ── */
 @media (max-width: 680px) {
+  .episode-modal-overlay {
+    padding: 12px;
+  }
+
   .episode-details-grid,
   .episode-media-grid {
     grid-template-columns: 1fr;
@@ -383,11 +410,33 @@ body.light .episode-modal-footer .btn.btn-ghost {
   .episode-modal-header,
   .episode-modal-footer,
   .episode-modal-body {
-    padding-right: 18px;
-    padding-left: 18px;
+    padding: 14px 16px;
   }
 
   .episode-modal {
     border-radius: 16px;
+    max-height: calc(100vh - 24px);
+  }
+
+  .episode-modal-footer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .episode-modal-footer .btn {
+    flex: 1 1 110px;
+    justify-content: center;
+    padding: 9px 14px !important;
+  }
+}
+
+@media (max-width: 540px) {
+  .season-header-actions {
+    width: 100%;
+  }
+
+  .season-header-actions .btn-primary {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 }

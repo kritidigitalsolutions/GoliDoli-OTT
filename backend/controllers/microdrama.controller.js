@@ -6,6 +6,7 @@ const MicrodramaEpisode = require(
   "../models/microdramaEpisode.model"
 );
 const { getContentVisibilityFilter } = require("../utils/contentVisibility.helper");
+const { applyComingSoonLock } = require("../utils/comingSoonLock.helper");
 
 const fs = require("fs");
 const path = require("path");
@@ -60,10 +61,10 @@ const getAllMicrodramas =
                 drama._id.toString()
             );
 
-          return {
+          return applyComingSoonLock({
             ...drama,
             episodes: dramaEpisodes,
-          };
+          });
         });
 
       return res.status(200).json({
@@ -105,7 +106,7 @@ const getMicrodramaById =
 
       return res.json({
         success: true,
-        microdrama: microdrama,
+        microdrama: applyComingSoonLock(microdrama),
       });
 
     } catch (error) {
@@ -139,7 +140,7 @@ const searchMicrodramas =
 
       return res.json({
         success: true,
-        results: dramas,
+        results: dramas.map((drama) => applyComingSoonLock(drama)),
       });
 
     } catch (error) {

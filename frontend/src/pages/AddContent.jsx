@@ -377,7 +377,7 @@ export default function AddContent() {
       {/* Success Notification State */}
       {publishSuccess && (
         <div
-          className="form-card"
+          className="form-card studio-success-card"
           style={{
             borderColor: "rgba(16, 185, 129, 0.4)",
             background: "rgba(16, 185, 129, 0.06)",
@@ -523,8 +523,8 @@ export default function AddContent() {
                 marginTop: "20px",
               }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <div className="studio-upload-head-row">
+                <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
                   <div
                     className="spinner"
                     style={{
@@ -572,7 +572,7 @@ export default function AddContent() {
                 />
               </div>
 
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", color: "var(--text-muted)" }}>
+              <div className="studio-upload-meta-row" style={{ fontSize: "13px", color: "var(--text-muted)" }}>
                 <span>Please keep this browser tab open until publishing completes.</span>
                 {uploadPhase === "main" && (
                   <span>
@@ -623,9 +623,9 @@ export default function AddContent() {
               ) : (
                 <button
                   type="submit"
-                  className="btn-lg"
+                  className="btn-lg studio-submit-btn"
                   disabled={loading}
-                  style={{ height: "50px", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, padding: "0 32px", borderRadius: "12px", background: "var(--primary)", color: "#0b0f19", fontWeight: 800, border: "none", cursor: loading ? "wait" : "pointer" }}
+                  style={{ cursor: loading ? "wait" : "pointer" }}
                 >
                   {loading ? (
                     <>

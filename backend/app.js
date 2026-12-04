@@ -205,6 +205,7 @@ app.use(
 
 app.use(
   "/api/admin/microdramas",
+  updateUpcomingStatus,
   microdramaAdminRoutes
 );
 
@@ -218,6 +219,7 @@ app.use("/api/admin/ai-reels", adminAIReelRoutes);
 
 app.use(
   "/api/microdramas",
+  updateUpcomingStatus,
   microdramaUserRoutes
 );
 
@@ -300,7 +302,7 @@ app.use("/api/help", helpUserRoutes);
 const adminCategoryRoutes = require("./routes/admin/category.routes");
 const userCategoryRoutes = require("./routes/user/category.routes");
 app.use("/api/admin/categories", adminCategoryRoutes);
-app.use("/api/categories", userCategoryRoutes);
+app.use("/api/categories", updateUpcomingStatus, userCategoryRoutes);
 
 // Audio Stories routes
 const adminAudioCategoryRoutes = require("./routes/admin/audioCategory.routes");

@@ -1,4 +1,29 @@
 const Episode = require("../models/episode.model");
+const Series = require("../models/series.model");
+const { isComingSoonLocked, lockEpisodeItem } = require("../utils/comingSoonLock.helper");
+
+const applyParentSeriesLock = async (episodes) => {
+  if (!Array.isArray(episodes) || episodes.length === 0) return [];
+  const seriesIds = [
+    ...new Set(episodes.map((ep) => ep.seriesId?.toString()).filter(Boolean)),
+  ];
+  if (seriesIds.length === 0) return episodes;
+
+  const parentSeries = await Series.find({ _id: { $in: seriesIds } })
+    .select("isComingSoon releaseDate")
+    .lean();
+  const lockedIds = new Set(
+    parentSeries.filter((s) => isComingSoonLocked(s)).map((s) => s._id.toString())
+  );
+
+  return episodes.map((ep) => {
+    const sid = ep.seriesId?.toString();
+    if (sid && lockedIds.has(sid)) {
+      return lockEpisodeItem(ep);
+    }
+    return { ...ep, isLocked: Boolean(ep.isLocked) };
+  });
+};
 
 // ========================================
 // GET EPISODES
@@ -16,7 +41,7 @@ const getEpisodes = async (req, res) => {
 
     return res.json({
       success: true,
-      episodes,
+      episodes: await applyParentSeriesLock(episodes),
     });
   } catch (error) {
     console.error("Error fetching episodes:", error);
@@ -42,9 +67,10 @@ const getEpisodeById = async (req, res) => {
       });
     }
 
+    const [lockedEpisode] = await applyParentSeriesLock([episode]);
     return res.json({
       success: true,
-      episode,
+      episode: lockedEpisode,
     });
   } catch (error) {
     console.error("Error fetching episode by ID:", error);
@@ -70,7 +96,7 @@ const searchEpisodes = async (req, res) => {
 
     return res.json({
       success: true,
-      results: episodes,
+      results: await applyParentSeriesLock(episodes),
     });
   } catch (error) {
     console.error("Error searching episodes:", error);

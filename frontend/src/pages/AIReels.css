@@ -1,0 +1,187 @@
+/* ── AI Reels Library Page Mobile & Tablet Responsive Layout ── */
+.ai-reels-page,
+.ai-reels-page * {
+  box-sizing: border-box;
+}
+
+.ai-reels-page {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ai-reels-header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ai-reels-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.ai-reels-toolbar-left {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex: 1 1 240px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.ai-reels-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.ai-reels-edit-modal {
+  max-width: 520px;
+  width: 100%;
+  padding: 22px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-reels-modal-grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.ai-reels-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.ai-reels-page .tbl-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  .ai-reels-page .pg-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .ai-reels-header-actions {
+    width: 100%;
+  }
+
+  .ai-reels-header-actions .btn {
+    flex: 1 1 120px;
+    justify-content: center;
+  }
+
+  .ai-reels-page .search-field {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .ai-reels-page .segmented-switch {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    border-radius: 14px;
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .ai-reels-page .segmented-switch-btn {
+    flex: 1 1 auto;
+    text-align: center;
+    justify-content: center;
+    border-radius: 10px;
+  }
+
+  .ai-reels-page .segmented-switch-active-bg {
+    border-radius: 10px;
+  }
+
+  .ai-reels-edit-modal {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+    padding: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ai-reels-pagination {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .ai-reels-pagination .pagination-btns {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .ai-reels-pagination .pagination-btns .btn {
+    flex: 1 1 110px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .ai-reels-page .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-reels-page .segmented-switch-btn {
+    padding: 6px 8px;
+    font-size: 0.74rem;
+  }
+
+  .ai-reels-modal-grid2 {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-reels-modal-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .ai-reels-modal-footer .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .ai-reels-page .confirm-modal-box {
+    max-width: calc(100vw - 24px);
+    width: 100%;
+    padding: 20px 16px;
+  }
+
+  .ai-reels-page .confirm-actions {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  .ai-reels-page .confirm-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+}

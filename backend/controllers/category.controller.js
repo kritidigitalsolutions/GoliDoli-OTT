@@ -3,8 +3,9 @@ const Movie = require("../models/movie.model");
 const Series = require("../models/series.model");
 const Microdrama = require("../models/microdrama.model");
 const { getContentVisibilityFilter } = require("../utils/contentVisibility.helper");
+const { applyComingSoonLock } = require("../utils/comingSoonLock.helper");
 
-const CONTENT_SELECT = "title poster banner slug isPremium isPublished isHide releaseDate priority rating is18plus duration releaseYear";
+const CONTENT_SELECT = "title poster banner slug isPremium isPublished isHide isComingSoon releaseDate priority rating is18plus duration releaseYear";
 
 // ========================================
 // GET ACTIVE CATEGORIES WITH CURATED CONTENT (User-facing)
@@ -122,7 +123,7 @@ exports.getCategoryContent = async (req, res) => {
 
     // 4. Merge: Curated items first, followed by all remaining tagged content
     contents = [...curatedList, ...uncuratedTagged].map((item, index) => ({
-      ...item,
+      ...applyComingSoonLock(item),
       position: index + 1
     }));
 

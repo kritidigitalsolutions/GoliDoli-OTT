@@ -5,6 +5,21 @@ const MicrodramaEpisode = require(
 const Microdrama = require(
   "../models/microdrama.model"
 );
+const { isComingSoonLocked, lockEpisodeItem } = require("../utils/comingSoonLock.helper");
+
+const applyParentMicrodramaLock = async (microdramaId, episodes) => {
+  if (!Array.isArray(episodes) || episodes.length === 0) return [];
+  const parentMicrodrama = await Microdrama.findById(microdramaId)
+    .select("isComingSoon releaseDate")
+    .lean();
+  if (isComingSoonLocked(parentMicrodrama)) {
+    return episodes.map(lockEpisodeItem);
+  }
+  return episodes.map((ep) => {
+    const plain = typeof ep.toObject === "function" ? ep.toObject() : ep;
+    return { ...plain, isLocked: Boolean(plain.isLocked) };
+  });
+};
 
 const fs = require("fs");
 const path = require("path");
@@ -29,7 +44,7 @@ const getMicrodramaEpisodes =
 
       return res.json({
         success: true,
-        episodes,
+        episodes: await applyParentMicrodramaLock(microdramaId, episodes),
       });
 
     } catch (error) {
@@ -73,7 +88,7 @@ const searchMicrodramaEpisodes =
 
       return res.json({
         success: true,
-        results: episodes,
+        results: await applyParentMicrodramaLock(microdramaId, episodes),
       });
 
     } catch (error) {

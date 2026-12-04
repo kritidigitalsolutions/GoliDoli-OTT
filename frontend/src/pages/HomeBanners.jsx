@@ -329,7 +329,7 @@ export default function HomeBannersPage() {
           </p>
         </div>
 
-        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <div className="hb-header-actions">
           <button
             className="btn btn-ghost"
             onClick={fetchHomeBanners}
@@ -422,19 +422,11 @@ export default function HomeBannersPage() {
       {/* Main Content Box & Toolbar */}
       <div className="content-box">
         {/* Toolbar Row */}
-        <div
-          className="search-row"
-          style={{
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 12,
-            marginBottom: 16,
-          }}
-        >
-          <div style={{ display: "flex", gap: 10, alignItems: "center", flex: 1, minWidth: "260px", flexWrap: "wrap" }}>
+        <div className="search-row hb-toolbar">
+          <div className="hb-toolbar-left">
             {/* Search Input */}
             <div className="search-field" style={{ padding: "7px 12px" }}>
-              <Search size={15} style={{ color: "var(--text-muted)" }} />
+              <Search size={15} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
               <input
                 placeholder="Search hero banners by title..."
                 value={searchQuery}
@@ -489,7 +481,7 @@ export default function HomeBannersPage() {
           </div>
 
           {/* View Toggle Group */}
-          <div className="segmented-switch">
+          <div className="segmented-switch hb-view-switch">
             <button
               className={`segmented-switch-btn ${viewMode === "table" ? "active" : ""}`}
               onClick={() => setViewMode("table")}
@@ -1033,12 +1025,11 @@ export default function HomeBannersPage() {
                 </div>
               </div>
 
-              <div className="modal-foot" style={{ marginTop: 16 }}>
+              <div className="modal-foot hb-modal-foot">
                 <button
                   className="btn btn-ghost"
                   type="button"
                   onClick={handleCloseModal}
-                  style={{ marginRight: 8 }}
                 >
                   Cancel
                 </button>
@@ -1109,7 +1100,7 @@ export default function HomeBannersPage() {
                   <label style={{ fontSize: "0.84rem", fontWeight: 600, color: "var(--text)", marginBottom: 4 }}>
                     Display Order Priority
                   </label>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                     <span style={{ color: "#FF7A1A", fontWeight: 700 }}>#</span>
                     <input
                       type="number"
@@ -1171,12 +1162,11 @@ export default function HomeBannersPage() {
                 </div>
               </div>
 
-              <div className="modal-foot" style={{ marginTop: 16 }}>
+              <div className="modal-foot hb-modal-foot">
                 <button
                   className="btn btn-ghost"
                   type="button"
                   onClick={handleCloseEditModal}
-                  style={{ marginRight: 8 }}
                 >
                   Cancel
                 </button>
@@ -1197,26 +1187,10 @@ export default function HomeBannersPage() {
       {previewBanner && (
         <div className="modal-overlay" onClick={() => setPreviewBanner(null)}>
           <div
-            className="modal-box"
+            className="modal-box hb-preview-modal"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: 700,
-              padding: 0,
-              borderRadius: "16px",
-              background: "#090d16",
-              overflow: "hidden",
-              border: "1px solid var(--border)",
-              boxShadow: "0 20px 50px rgba(0, 0, 0, 0.6)",
-            }}
           >
-            <div
-              style={{
-                position: "relative",
-                width: "100%",
-                aspectRatio: "16 / 9",
-                background: "#000",
-              }}
-            >
+            <div className="hb-preview-media">
               <img
                 src={getImageUrl(
                   previewBanner.contentId?.banner || previewBanner.contentId?.poster || ""
@@ -1229,6 +1203,7 @@ export default function HomeBannersPage() {
                 }}
               />
               <div
+                className="hb-preview-gradient"
                 style={{
                   position: "absolute",
                   inset: 0,
@@ -1256,15 +1231,8 @@ export default function HomeBannersPage() {
                 <X size={18} />
               </button>
 
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: 20,
-                  left: 20,
-                  right: 20,
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+              <div className="hb-preview-info">
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, flexWrap: "wrap" }}>
                   <span className="banner-order-badge" style={{ position: "relative", top: 0, left: 0 }}>
                     #{previewBanner.order}
                   </span>

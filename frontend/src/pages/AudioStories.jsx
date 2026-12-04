@@ -815,7 +815,7 @@ export default function AudioStories() {
   };
 
   return (
-    <div className="page-section">
+    <div className="page-section audio-stories-page">
       {/* ── Page Header ── */}
       <div className="pg-header">
         <div>
@@ -827,7 +827,7 @@ export default function AudioStories() {
             Manage podcast serials, audio narrations, episode releases, and subscriptions
           </p>
         </div>
-        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+        <div className="audio-lib-header-actions">
           <button
             className="btn btn-ghost"
             onClick={fetchStories}
@@ -911,8 +911,8 @@ export default function AudioStories() {
       {/* ── Main Content Box & Table ── */}
       <div className="content-box">
         {/* Toolbar Row */}
-        <div className="search-row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-          <div style={{ display: "flex", gap: 10, alignItems: "center", flex: 1, minWidth: "260px", flexWrap: "wrap" }}>
+        <div className="search-row audio-lib-toolbar">
+          <div className="audio-lib-toolbar-left">
             {/* Search Input */}
             <div className="search-field" style={{ padding: "7px 12px" }}>
               <Search size={15} style={{ color: "var(--text-muted)" }} />
@@ -1012,7 +1012,7 @@ export default function AudioStories() {
           </div>
 
           {/* Export & Bulk Actions Group */}
-          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <div className="audio-lib-export-actions">
             {selectedStoryIds.size > 0 && (
               <>
                 <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginRight: 4, fontWeight: 500 }}>
@@ -1298,21 +1298,11 @@ export default function AudioStories() {
 
             {/* Pagination Controls */}
             {totalPages > 1 && (
-              <div
-                className="pagination-bar"
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  marginTop: "12px",
-                  paddingTop: "10px",
-                  borderTop: "1px solid var(--border)",
-                }}
-              >
-                <span style={{ fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 500 }}>
+              <div className="pagination-bar audio-lib-pagination">
+                <span className="pagination-info" style={{ fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 500 }}>
                   Showing page <strong style={{ color: "var(--text)" }}>{page}</strong> of {totalPages} ({filteredStories.length} stories)
                 </span>
-                <div style={{ display: "flex", gap: "4px" }}>
+                <div className="pagination-btns" style={{ display: "flex", gap: "4px" }}>
                   <button
                     className="btn btn-ghost"
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
@@ -1400,7 +1390,7 @@ export default function AudioStories() {
               </div>
             </div>
 
-            <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+            <div className="episodes-panel-actions">
               <button
                 className="btn btn-primary"
                 onClick={openAddEpisodeModal}
@@ -1504,7 +1494,7 @@ export default function AudioStories() {
                               <Clock size={11} /> {formatDuration(ep.duration)}
                             </span>
                             {ep.description && (
-                              <span style={{ opacity: 0.7, maxWidth: 300, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                              <span className="episode-item-desc">
                                 • {ep.description}
                               </span>
                             )}
@@ -1512,7 +1502,7 @@ export default function AudioStories() {
                         </div>
                       </div>
 
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <div className="episode-item-actions">
                         {ep.audioUrl && (
                           <button
                             className={`audio-preview-btn ${isCurrentPlaying ? "playing" : ""}`}
@@ -1554,9 +1544,8 @@ export default function AudioStories() {
       {viewingStory && (
         <div className="modal-overlay" onClick={() => setViewingStory(null)}>
           <div
-            className="user-profile-modal"
+            className="user-profile-modal audio-lib-profile-modal"
             onClick={(e) => e.stopPropagation()}
-            style={{ maxWidth: 480 }}
           >
             {/* Minimal Header */}
             <div className="up-min-head">
@@ -1759,16 +1748,8 @@ export default function AudioStories() {
       {editingStory && (
         <div className="modal-overlay" onClick={closeEditStoryModal}>
           <div
-            className="user-profile-modal"
+            className="user-profile-modal audio-lib-modal"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: 580,
-              maxHeight: "90vh",
-              display: "flex",
-              flexDirection: "column",
-              overflow: "hidden",
-              padding: 0,
-            }}
           >
             {/* Modal Header */}
             <div
@@ -1831,7 +1812,7 @@ export default function AudioStories() {
                 }}
               >
                 {/* Title & Priority */}
-              <div style={{ display: "grid", gridTemplateColumns: "3fr 1fr", gap: 10 }}>
+              <div className="audio-lib-modal-grid-3-1">
                 <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                   <label style={{ fontSize: "0.76rem", fontWeight: 600, color: "var(--text-soft)" }}>
                     Story Title *
@@ -1877,7 +1858,7 @@ export default function AudioStories() {
               </div>
 
               {/* Author & Narrator */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              <div className="audio-lib-modal-grid2">
                 <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                   <label style={{ fontSize: "0.76rem", fontWeight: 600, color: "var(--text-soft)" }}>
                     Author / Writer
@@ -1972,17 +1953,7 @@ export default function AudioStories() {
               )}
 
               {/* Toggles: Published, Premium, Coming Soon */}
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-                  gap: 12,
-                  padding: "12px 16px",
-                  background: "var(--bg3)",
-                  borderRadius: 10,
-                  border: "1px solid var(--border)",
-                }}
-              >
+              <div className="audio-lib-toggles-grid">
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                   <span style={{ fontSize: "0.82rem", fontWeight: 600 }}>Published</span>
                   <label className="switch-container">
@@ -2050,7 +2021,7 @@ export default function AudioStories() {
               )}
 
               {/* Artwork: Cover Image & Banner Image */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 4 }}>
+              <div className="audio-lib-modal-grid2" style={{ marginTop: 4 }}>
                 {/* Cover Image Upload */}
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   <label style={{ fontSize: "0.76rem", fontWeight: 600, color: "var(--text-soft)" }}>
@@ -2142,17 +2113,7 @@ export default function AudioStories() {
               </div>
 
               {/* Fixed Footer Actions */}
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: 10,
-                  padding: "14px 20px",
-                  borderTop: "1px solid var(--border)",
-                  background: "var(--bg2)",
-                  flexShrink: 0,
-                }}
-              >
+              <div className="audio-lib-modal-footer">
                 <button
                   type="button"
                   className="btn btn-ghost"
@@ -2181,16 +2142,8 @@ export default function AudioStories() {
       {episodeModalMode && (
         <div className="modal-overlay" onClick={closeEpisodeModal}>
           <div
-            className="user-profile-modal"
+            className="user-profile-modal audio-lib-modal audio-lib-ep-modal"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: 520,
-              maxHeight: "90vh",
-              display: "flex",
-              flexDirection: "column",
-              overflow: "hidden",
-              padding: 0,
-            }}
           >
             {/* Modal Header */}
             <div
@@ -2253,7 +2206,7 @@ export default function AudioStories() {
                 }}
               >
               {/* Episode Number & Title */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 3fr", gap: 10 }}>
+              <div className="audio-lib-modal-grid-1-3">
                 <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                   <label style={{ fontSize: "0.76rem", fontWeight: 600, color: "var(--text-soft)" }}>
                     Ep # *
@@ -2421,17 +2374,7 @@ export default function AudioStories() {
               </div>
 
               {/* Fixed Footer Actions */}
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: 10,
-                  padding: "14px 20px",
-                  borderTop: "1px solid var(--border)",
-                  background: "var(--bg2)",
-                  flexShrink: 0,
-                }}
-              >
+              <div className="audio-lib-modal-footer">
                 <button
                   type="button"
                   className="btn btn-ghost"

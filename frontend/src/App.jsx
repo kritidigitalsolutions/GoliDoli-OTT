@@ -94,6 +94,7 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/delete-account-requests" element={<Navigate to="/dashboard/delete-account-requests" replace />} />
+          <Route path="/add-content" element={<Navigate to="/dashboard/add-content" replace />} />
 
           {/* Secured Parent Route */}
           <Route
@@ -129,6 +130,7 @@ function App() {
             <Route path="ai-reels" element={<AIReels />} />
             <Route path="add-ai-reel" element={<AddAIReels />} />
             <Route path="audio-content" element={<AudioStories />} />
+            <Route path="audio-stories" element={<Navigate to="/dashboard/audio-content" replace />} />
             <Route path="add-audio-story" element={<AddAudioStory />} />
           </Route>
         </Routes>

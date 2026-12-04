@@ -12,6 +12,7 @@ import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { getInitialsAvatar } from "../utils/avatar";
 import "./Dashboard.css";
+import "./UsersPage.css";
 
 export default function UsersPage() {
   const [users, setUsers] = useState([]);
@@ -350,7 +351,7 @@ export default function UsersPage() {
   };
 
   return (
-    <div className="page-section">
+    <div className="page-section users-page">
       {/* Page Header */}
       <div className="pg-header">
         <div>
@@ -416,11 +417,11 @@ export default function UsersPage() {
       {/* Main Content Box & Toolbar */}
       <div className="content-box">
         {/* Toolbar Row */}
-        <div className="search-row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 12, marginBottom: 4 }}>
-          <div style={{ display: "flex", gap: 10, alignItems: "center", flex: 1, minWidth: "260px", flexWrap: "wrap" }}>
+        <div className="search-row users-toolbar">
+          <div className="users-toolbar-left">
             {/* Search Input */}
-            <div className="search-field" style={{ padding: "7px 12px" }}>
-              <Search size={15} style={{ color: "var(--text-muted)" }} />
+            <div className="search-field users-search-field">
+              <Search size={15} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
               <input 
                 placeholder="Search by name, email or phone..." 
                 value={search}
@@ -456,7 +457,7 @@ export default function UsersPage() {
           </div>
 
           {/* Export & Actions Group */}
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <div className="users-toolbar-right">
             {selectedUserIds.size > 0 && (
               <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginRight: 4, fontWeight: 500 }}>
                 <strong style={{ color: "var(--primary)" }}>{selectedUserIds.size}</strong> selected
@@ -464,8 +465,7 @@ export default function UsersPage() {
             )}
             <button
               onClick={handleExportExcel}
-              className="btn btn-ghost"
-              style={{ fontSize: "0.78rem", padding: "5px 12px", height: "auto" }}
+              className="btn btn-ghost users-export-btn"
               title={selectedUserIds.size > 0 ? "Export selected users to Excel" : "Export current page users to Excel"}
             >
               <FileSpreadsheet size={15} style={{ color: "#10b981" }} />
@@ -473,8 +473,7 @@ export default function UsersPage() {
             </button>
             <button
               onClick={handleExportPDF}
-              className="btn btn-ghost"
-              style={{ fontSize: "0.78rem", padding: "5px 12px", height: "auto" }}
+              className="btn btn-ghost users-export-btn"
               title={selectedUserIds.size > 0 ? "Export selected users to PDF" : "Export current page users to PDF"}
             >
               <FileText size={15} style={{ color: "#FF0F8A" }} />
@@ -652,11 +651,11 @@ export default function UsersPage() {
 
             {/* Symmetrical Pagination Controls */}
             {totalPages > 1 && (
-              <div className="pagination-bar" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "12px", paddingTop: "10px", borderTop: "1px solid var(--border)" }}>
-                <span className="pagination-info" style={{ fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 500 }}>
+              <div className="pagination-bar users-pagination-bar">
+                <span className="pagination-info users-pagination-info">
                   Showing page <strong style={{ color: "var(--text)" }}>{page}</strong> of {totalPages} ({totalUsers} total users)
                 </span>
-                <div className="pagination-btns" style={{ display: "flex", gap: "4px" }}>
+                <div className="pagination-btns users-pagination-btns">
                   <button 
                     className="btn btn-ghost" 
                     onClick={() => setPage(p => Math.max(1, p - 1))} 
@@ -851,7 +850,7 @@ export default function UsersPage() {
       {/* Enhanced Edit User Details Modal */}
       {editingUser && (
         <div className="modal-overlay" onClick={() => setEditingUser(null)}>
-          <div className="user-profile-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 510, padding: 24 }}>
+          <div className="user-profile-modal users-edit-modal" onClick={e => e.stopPropagation()}>
             {/* Header */}
             <div className="up-min-head" style={{ marginBottom: 12 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -951,7 +950,7 @@ export default function UsersPage() {
 
               {/* Subscription Plan Selector */}
               <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div className="users-plan-label-row">
                   <label style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-soft)", display: "flex", alignItems: "center", gap: 5 }}>
                     <Crown size={14} style={{ color: "#ffd11a" }} /> Subscription Plan
                   </label>
@@ -988,7 +987,7 @@ export default function UsersPage() {
               </div>
 
               {/* Status & Auth Provider Grid */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <div className="users-edit-grid-2">
                 <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                   <label style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-soft)" }}>Account Status</label>
                   <select
@@ -1016,7 +1015,7 @@ export default function UsersPage() {
               </div>
 
               {/* Footer Actions */}
-              <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 10, paddingTop: 14, borderTop: "1px solid var(--border)" }}>
+              <div className="users-edit-footer">
                 <button
                   type="button"
                   className="btn btn-ghost"

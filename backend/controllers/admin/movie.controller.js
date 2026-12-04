@@ -374,12 +374,19 @@ const updateMovie = async (req, res) => {
       movie.language =
         req.body.language;
 
-    if (
-      req.body.releaseDate !== undefined &&
-      req.body.releaseDate !== "null" &&
-      req.body.releaseDate !== ""
-    ) {
-      movie.releaseDate = req.body.releaseDate;
+    if (req.body.releaseDate !== undefined) {
+      if (
+        req.body.releaseDate === "" ||
+        req.body.releaseDate === "null" ||
+        req.body.releaseDate === null
+      ) {
+        movie.releaseDate = null;
+      } else {
+        const parsedReleaseDate = new Date(req.body.releaseDate);
+        if (!Number.isNaN(parsedReleaseDate.getTime())) {
+          movie.releaseDate = parsedReleaseDate;
+        }
+      }
     }
 
     if (req.body.rating)
@@ -388,6 +395,9 @@ const updateMovie = async (req, res) => {
 
     if (req.body.isComingSoon !== undefined) {
       movie.isComingSoon = req.body.isComingSoon === "true" || req.body.isComingSoon === true;
+      if (!movie.isComingSoon && req.body.releaseDate === undefined) {
+        movie.releaseDate = null;
+      }
     }
 
     if(req.body.isPopular !== undefined) {
